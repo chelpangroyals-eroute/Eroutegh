@@ -2,7 +2,7 @@ import { and, count, desc, eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { cedicoinLedger, evidence, InsertUser, rideOffers, rideRequests, routeSignals, signalCorroborations, users } from "../drizzle/schema";
 import { ENV } from "./_core/env";
-import { storagePut } from "./storage";
+import { storageGetSignedUrl, storagePut } from "./storage";
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
@@ -69,6 +69,17 @@ export async function createRouteSignal(input: typeof routeSignals.$inferInsert)
   if (!db) throw new Error("Database unavailable");
   const result = await db.insert(routeSignals).values({ ...input, visibility: input.category === "checkpoint_concern" ? "review_only" : (input.visibility ?? "review_only"), reviewStatus: input.category === "checkpoint_concern" ? "restricted" : "pending" });
   return { id: result[0].insertId };
+}
+
+export async function getEvidenceAccess(evidenceId: number, viewerId: number, viewerRole: "user" | "admin") {
+  const db = await getDb();
+  if (!db) throw new Error("Database unavailable");
+  const rows = await db.select({ id: evidence.id, fileKey: evidence.fileKey, uploaderId: evidence.uploaderId, visibility: evidence.visibility, reviewStatus: routeSignals.reviewStatus }).from(evidence).innerJoin(routeSignals, eq(evidence.signalId, routeSignals.id)).where(eq(evidence.id, evidenceId)).limit(1);
+  const item = rows[0];
+  if (!item) throw new Error("Evidence not found");
+  const allowed = viewerRole === "admin" || item.uploaderId === viewerId || (item.visibility === "community_after_review" && item.reviewStatus === "verified");
+  if (!allowed) throw new Error("Evidence access is restricted until review");
+  return { id: item.id, url: await storageGetSignedUrl(item.fileKey), visibility: item.visibility };
 }
 
 export async function uploadEvidence(input: { signalId: number; uploaderId: number; filename: string; mimeType: string; base64: string; visibility: "private" | "review_only" | "community_after_review" }) {
