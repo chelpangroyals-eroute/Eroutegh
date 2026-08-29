@@ -32,11 +32,8 @@
 - [x] Render actual member reward ledger history instead of only a history count.
 - [x] Add tests for corroboration updates, evidence visibility, and reward-crediting across router/database boundaries.
 - [x] Back safer-route suggestions with query data instead of static cards.
-- [x] Remove hardcoded operator fallback cards and render the modal entirely from rides.openRequests with card-level loading, empty, and error states.
-- [x] Add live ride-match queries plus visible offer acceptance, completion, and trip-status updates.
-- [x] Implement verifiable owner/reviewer-only evidence retrieval with signed access and retry feedback.
-- [x] Add Vitest coverage for corroboration deduplication, evidence visibility restrictions, and reward-crediting router boundaries.
-- [x] Create a typed safer-route query and render route suggestion cards from query results.
-- [x] Wire signed evidence access into a real uploader/reviewer evidence view with loading, success, error, and retry handling.
-- [x] Clarify and enforce the evidence access policy in code and tests, including approved community-after-review visibility.
-- [x] Add Vitest coverage for evidence visibility restrictions and signed URL authorization paths.
+- [ ] Remove hardcoded operator fallback cards and render the modal entirely from rides.openRequests with card-level loading, empty, and error states.
+- [ ] Add live ride-match queries plus visible offer acceptance, completion, and trip-status updates.
+- [ ] Implement verifiable owner/reviewer-only evidence retrieval with signed access and retry feedback.
+- [ ] Add Vitest coverage for corroboration deduplication, evidence visibility restrictions, and reward-crediting router boundaries.
+- [ ] Create a typed safer-route query and render route suggestion cards from query results.

@@ -3,7 +3,7 @@ import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { adminProcedure, protectedProcedure, publicProcedure, router } from "./_core/trpc";
-import { addEvidence, approveSignal, corroborateSignal, createRideOffer, createRideRequest, createRouteSignal, completeRideAndReward, getCedicoinBalance, getEvidenceAccess, getMemberProfile, getRewardHistory, issueReward, listOpenRideRequests, listVisibleSignals, updateRideOfferStatus, updateRideRequestStatus, uploadEvidence } from "./db";
+import { addEvidence, approveSignal, corroborateSignal, createRideOffer, createRideRequest, createRouteSignal, completeRideAndReward, getCedicoinBalance, getMemberProfile, getRewardHistory, issueReward, listOpenRideRequests, listVisibleSignals, updateRideOfferStatus, updateRideRequestStatus, uploadEvidence } from "./db";
 
 const signalCategory = z.enum(["traffic", "danger_area", "road_condition", "checkpoint_concern", "route_tip"]);
 
@@ -28,7 +28,6 @@ export const appRouter = router({
     corroborate: protectedProcedure.input(z.object({ signalId: z.number().int().positive() })).mutation(({ ctx, input }) => corroborateSignal(input.signalId, ctx.user.id)),
     addEvidence: protectedProcedure.input(z.object({ signalId: z.number().int().positive(), fileKey: z.string().min(1).max(255), fileUrl: z.string().url(), mimeType: z.string().min(1).max(120), visibility: z.enum(["private", "review_only", "community_after_review"]).default("review_only"), consentConfirmed: z.literal(true) })).mutation(({ ctx, input }) => addEvidence({ ...input, uploaderId: ctx.user.id })),
     uploadEvidence: protectedProcedure.input(z.object({ signalId: z.number().int().positive(), filename: z.string().min(1).max(160), mimeType: z.string().min(1).max(120), base64: z.string().min(1).max(12000000), visibility: z.enum(["private", "review_only", "community_after_review"]).default("review_only") })).mutation(({ ctx, input }) => uploadEvidence({ ...input, uploaderId: ctx.user.id })),
-    evidenceAccess: protectedProcedure.input(z.object({ evidenceId: z.number().int().positive() })).query(({ ctx, input }) => getEvidenceAccess(input.evidenceId, ctx.user.id, ctx.user.role)),
     approve: adminProcedure.input(z.object({ signalId: z.number().int().positive() })).mutation(({ input }) => approveSignal(input.signalId)),
   }),
   rewards: router({
