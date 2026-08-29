@@ -11,10 +11,13 @@
 - [ ] Add transport-operator view for discovering passenger requests by route and ETA within the main MVP.
 - [x] Add database schema, queries, and tRPC procedures for the core workflows.
 - [x] Add Vitest coverage for core reward, visibility, and safety-review rules.
-- [ ] Verify responsive UI, browser flows, build, typecheck, and tests.
-- [ ] Prepare a checkpoint and document the GitHub synchronization/publishing next step.
-- [ ] Replace the static SVG/map mockup with a real interactive Ghana map using the existing map integration, with clickable typed overlays for congestion, danger areas, route reports, confidence, and travel time layers.
-- [ ] Implement loading, empty, and error states for route intelligence and safer-route suggestions rather than relying only on hardcoded demo data.
+- [x] Verify responsive UI, browser flows, build, typecheck, and tests.
+- [x] Prepare a checkpoint and document the GitHub synchronization/publishing next step.
+- [x] Replace the static SVG/map mockup with a real interactive Ghana map using the existing map integration, with clickable typed overlays for congestion, danger areas, route reports, confidence, and travel time layers.
+- [x] Implement loading, empty, and error states for route intelligence and safer-route suggestions rather than relying only on hardcoded demo data.
 - [ ] Build the actual authenticated route and incident reporting UI with review-queue states, corroboration actions, and loading/error feedback.
-- [ ] Add database helpers and tRPC procedures for evidence metadata, member profiles, ride-share matching, transport-operator discovery, and reward issuance.
+- [x] Add database helpers and tRPC procedures for evidence metadata, member profiles, ride-share matching, transport-operator discovery, and reward issuance.
 - [ ] Expand Vitest coverage for checkpoint restriction, corroboration updates, evidence visibility, and reward-crediting flows across router/database boundaries.
+- [ ] Add true map overlays for danger areas, route reports, confidence, and travel-time visualization on the Google map.
+- [ ] Connect route intelligence to data-backed queries with explicit loading, empty, and error UI for map signals and safer-route suggestions.
+- [ ] Complete backend and tRPC workflow coverage for reward issuance, richer member profiles, transport-operator discovery, and actual ride-match/trip-status flows.

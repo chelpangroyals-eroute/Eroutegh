@@ -30,6 +30,13 @@ export const routeSignals = mysqlTable("routeSignals", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
+export const signalCorroborations = mysqlTable("signalCorroborations", {
+  id: int("id").autoincrement().primaryKey(),
+  signalId: int("signalId").notNull(),
+  userId: int("userId").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
 export const evidence = mysqlTable("evidence", {
   id: int("id").autoincrement().primaryKey(),
   signalId: int("signalId").notNull(),

@@ -15,6 +15,13 @@
       "when": 1788004792140,
       "tag": "0001_mushy_microchip",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1788005061454,
+      "tag": "0002_whole_obadiah_stane",
+      "breakpoints": true
     }
   ]
 }
