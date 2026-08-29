@@ -1,6 +1,6 @@
 import { and, count, desc, eq, like, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { cedicoinLedger, evidence, InsertUser, notifications, rideOffers, rideRequests, routeSignals, signalCorroborations, users } from "../drizzle/schema";
+import { cedicoinLedger, evidence, InsertUser, notifications, reportBookmarks, rideOffers, rideRequests, routeSignals, signalCorroborations, users } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 import { storageGetSignedUrl, storagePut } from "./storage";
 import { canCorroborateSignal, isSupportedEvidenceMime } from "../shared/safety";
@@ -209,6 +209,28 @@ export async function getVerifiedReportDetail(signalId: number, viewerId: number
   const reportEvidence = await db.select({ id: evidence.id, fileKey: evidence.fileKey, mimeType: evidence.mimeType, visibility: evidence.visibility, consentConfirmed: evidence.consentConfirmed }).from(evidence).where(eq(evidence.signalId, signalId)).limit(10);
   const visibleEvidence = await Promise.all(reportEvidence.filter((item) => item.consentConfirmed && (item.visibility === "community_after_review" || signal.reporterId === viewerId)).map(async (item) => ({ id: item.id, mimeType: item.mimeType, visibility: item.visibility, fileUrl: await storageGetSignedUrl(item.fileKey) })));
   return { id: signal.id, title: signal.title, category: signal.category, latitude: signal.latitude, longitude: signal.longitude, routeName: signal.routeName, description: signal.description, reviewStatus: signal.reviewStatus, corroborationCount: signal.corroborationCount, createdAt: signal.createdAt, evidence: visibleEvidence };
+}
+
+export async function listMyBookmarks(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select({ id: reportBookmarks.id, signalId: routeSignals.id, title: routeSignals.title, category: routeSignals.category, routeName: routeSignals.routeName, corroborationCount: routeSignals.corroborationCount, createdAt: reportBookmarks.createdAt }).from(reportBookmarks).innerJoin(routeSignals, eq(reportBookmarks.signalId, routeSignals.id)).where(and(eq(reportBookmarks.userId, userId), eq(routeSignals.visibility, "community_after_review"), eq(routeSignals.reviewStatus, "verified"))).orderBy(desc(reportBookmarks.createdAt)).limit(50);
+}
+
+export async function addBookmark(userId: number, signalId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database unavailable");
+  const signal = (await db.select({ id: routeSignals.id }).from(routeSignals).where(and(eq(routeSignals.id, signalId), eq(routeSignals.visibility, "community_after_review"), eq(routeSignals.reviewStatus, "verified"))).limit(1))[0];
+  if (!signal) throw new Error("Only verified community reports can be bookmarked");
+  await db.insert(reportBookmarks).values({ userId, signalId }).onDuplicateKeyUpdate({ set: { signalId } });
+  return { signalId, saved: true as const };
+}
+
+export async function removeBookmark(userId: number, signalId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database unavailable");
+  await db.delete(reportBookmarks).where(and(eq(reportBookmarks.userId, userId), eq(reportBookmarks.signalId, signalId)));
+  return { signalId, saved: false as const };
 }
 
 export async function getRewardHistory(userId: number, limit = 20) {

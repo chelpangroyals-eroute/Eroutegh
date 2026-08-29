@@ -1,4 +1,4 @@
-import { boolean, int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { boolean, int, mysqlEnum, mysqlTable, text, timestamp, unique, varchar } from "drizzle-orm/mysql-core";
 
 export const users = mysqlTable("users", {
   id: int("id").autoincrement().primaryKey(),
@@ -48,6 +48,13 @@ export const evidence = mysqlTable("evidence", {
   consentConfirmed: boolean("consentConfirmed").default(false).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
+
+export const reportBookmarks = mysqlTable("reportBookmarks", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  signalId: int("signalId").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => ({ uniqueUserSignal: unique().on(table.userId, table.signalId) }));
 
 export const cedicoinLedger = mysqlTable("cedicoinLedger", {
   id: int("id").autoincrement().primaryKey(),

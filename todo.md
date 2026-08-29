@@ -131,3 +131,14 @@
 - [ ] Show visible search result counts and a search-specific no-results state.
 - [ ] Add focused tests for search matching, combined search/filter/sort, and restricted-report exclusion.
 - [ ] Verify the search interaction at desktop and mobile breakpoints and save a dedicated checkpoint.
+
+- [x] Add a private bookmarks table with one bookmark per user/report and safe ownership constraints.
+- [x] Add authenticated bookmark list, save, and remove procedures for verified reports only.
+- [x] Add bookmark controls to report search results with saved/unsaved feedback.
+- [x] Add a quick-access saved reports view that reuses the report detail flow.
+- [x] Add tests for bookmark ownership, duplicate saves, removal, and restricted-report exclusion.
+- [x] Verify bookmarking with search/filter combinations at desktop and mobile breakpoints, then checkpoint the update.
+- [x] Add bookmark implementation validation notes: ownership, deduplication, removal, and restricted-report exclusion.
+- [x] Add direct bookmark-policy tests for restricted/non-verified exclusion and database-level deduplication semantics.
+- [ ] Exercise bookmark save/remove with active search and category filters and capture validation notes.
+- [ ] Save a post-bookmark checkpoint after all validation is complete.

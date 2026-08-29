@@ -3,7 +3,7 @@ import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { adminProcedure, protectedProcedure, publicProcedure, router } from "./_core/trpc";
-import { addEvidence, approveSignal, corroborateSignal, createRideOffer, createRideRequest, createRouteSignal, completeRideAndReward, getCedicoinBalance, getMemberProfile, getRewardHistory, getVerifiedReportDetail, issueReward, listNotifications, listMyRideActivity, markNotificationRead, listOpenRideRequests, listVisibleSignals, updateRideOfferStatus, updateRideRequestStatus, uploadEvidence } from "./db";
+import { addEvidence, approveSignal, corroborateSignal, createRideOffer, createRideRequest, createRouteSignal, completeRideAndReward, getCedicoinBalance, getMemberProfile, getRewardHistory, getVerifiedReportDetail, listMyBookmarks, addBookmark, removeBookmark, issueReward, listNotifications, listMyRideActivity, markNotificationRead, listOpenRideRequests, listVisibleSignals, updateRideOfferStatus, updateRideRequestStatus, uploadEvidence } from "./db";
 
 const signalCategory = z.enum(["traffic", "danger_area", "road_condition", "checkpoint_concern", "route_tip"]);
 
@@ -38,6 +38,11 @@ export const appRouter = router({
     balance: protectedProcedure.query(({ ctx }) => getCedicoinBalance(ctx.user.id)),
     history: protectedProcedure.input(z.object({ limit: z.number().int().min(1).max(50).default(20) }).optional()).query(({ ctx, input }) => getRewardHistory(ctx.user.id, input?.limit ?? 20)),
     issue: adminProcedure.input(z.object({ userId: z.number().int().positive(), amount: z.number().int().positive().max(10000), reason: z.enum(["approved_mapping", "corroborated_report", "completed_ride"]), referenceId: z.number().int().positive().optional() })).mutation(({ input }) => issueReward(input.userId, input.amount, input.reason, input.referenceId)),
+  }),
+  bookmarks: router({
+    list: protectedProcedure.query(({ ctx }) => listMyBookmarks(ctx.user.id)),
+    save: protectedProcedure.input(z.object({ signalId: z.number().int().positive() })).mutation(({ ctx, input }) => addBookmark(ctx.user.id, input.signalId)),
+    remove: protectedProcedure.input(z.object({ signalId: z.number().int().positive() })).mutation(({ ctx, input }) => removeBookmark(ctx.user.id, input.signalId)),
   }),
   members: router({
     me: protectedProcedure.query(({ ctx }) => getMemberProfile(ctx.user.id)),

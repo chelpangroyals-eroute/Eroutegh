@@ -15,6 +15,10 @@ export function canPublishSignal(category: SignalCategory, status: ReviewStatus,
   return category !== "checkpoint_concern" && status === "verified" && visibility === "community_after_review";
 }
 
+export function canBookmarkSignal(category: SignalCategory, reviewStatus: ReviewStatus, visibility: Visibility) {
+  return category !== "checkpoint_concern" && reviewStatus === "verified" && visibility === "community_after_review";
+}
+
 export function canCorroborateSignal(reporterId: number, viewerId: number, reviewStatus: ReviewStatus) {
   return reporterId !== viewerId && reviewStatus !== "rejected" && reviewStatus !== "restricted";
 }
