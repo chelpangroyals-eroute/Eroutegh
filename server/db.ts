@@ -1,4 +1,4 @@
-import { and, count, desc, eq, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, like, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { cedicoinLedger, evidence, InsertUser, notifications, rideOffers, rideRequests, routeSignals, signalCorroborations, users } from "../drizzle/schema";
 import { ENV } from "./_core/env";
@@ -60,11 +60,14 @@ export async function getUserByOpenId(openId: string) {
   return result[0];
 }
 
-export async function listVisibleSignals(limit = 20, category?: "traffic" | "danger_area" | "road_condition" | "checkpoint_concern" | "route_tip", sort: "newest" | "corroborated" = "newest") {
+export async function listVisibleSignals(limit = 20, category?: "traffic" | "danger_area" | "road_condition" | "checkpoint_concern" | "route_tip", sort: "newest" | "corroborated" = "newest", search?: string) {
   const db = await getDb();
   if (!db) return [];
-  const filters = category ? and(eq(routeSignals.visibility, "community_after_review"), eq(routeSignals.reviewStatus, "verified"), eq(routeSignals.category, category)) : and(eq(routeSignals.visibility, "community_after_review"), eq(routeSignals.reviewStatus, "verified"));
-  return db.select().from(routeSignals).where(filters).orderBy(sort === "corroborated" ? desc(routeSignals.corroborationCount) : desc(routeSignals.createdAt)).limit(limit);
+  const base = [eq(routeSignals.visibility, "community_after_review"), eq(routeSignals.reviewStatus, "verified")];
+  if (category) base.push(eq(routeSignals.category, category));
+  const term = search?.trim();
+  if (term) base.push(or(like(routeSignals.title, `%${term}%`), like(routeSignals.routeName, `%${term}%`), like(routeSignals.description, `%${term}%`))!);
+  return db.select().from(routeSignals).where(and(...base)).orderBy(sort === "corroborated" ? desc(routeSignals.corroborationCount) : desc(routeSignals.createdAt)).limit(limit);
 }
 
 export async function createRouteSignal(input: typeof routeSignals.$inferInsert) {

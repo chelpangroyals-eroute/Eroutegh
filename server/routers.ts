@@ -18,7 +18,7 @@ export const appRouter = router({
     }),
   }),
   safety: router({
-    visibleSignals: publicProcedure.input(z.object({ limit: z.number().int().min(1).max(50).default(20), category: signalCategory.optional(), sort: z.enum(["newest", "corroborated"]).default("newest") }).optional()).query(({ input }) => listVisibleSignals(input?.limit ?? 20, input?.category, input?.sort ?? "newest")),
+    visibleSignals: publicProcedure.input(z.object({ limit: z.number().int().min(1).max(50).default(20), category: signalCategory.optional(), sort: z.enum(["newest", "corroborated"]).default("newest"), search: z.string().trim().max(100).optional() }).optional()).query(({ input }) => listVisibleSignals(input?.limit ?? 20, input?.category, input?.sort ?? "newest", input?.search)),
     submitSignal: protectedProcedure.input(z.object({
       title: z.string().min(4).max(180), category: signalCategory,
       latitude: z.string().min(1).max(32), longitude: z.string().min(1).max(32),

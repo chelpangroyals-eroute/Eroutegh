@@ -121,3 +121,13 @@
 - [ ] Add category and sort controls directly to the verified report history list.
 - [ ] Add Vitest coverage for category filters, sort ordering, and restricted-report exclusion.
 - [ ] Verify the filter flow at desktop and mobile breakpoints and save a checkpoint after validation.
+
+- [x] Add a search bar for report title, street, neighborhood, route, and location text.
+- [x] Preserve category filtering, sort order, verified-only visibility, and privacy-safe fields while searching.
+- [x] Add debounced or stable query-backed search behavior with clear result counts and no-results feedback.
+- [x] Add tests for case-insensitive search, combined search/filter/sort, and restricted-report exclusion.
+- [x] Verify the search interaction at desktop and mobile breakpoints, then checkpoint the update.
+- [ ] Add explicit case-insensitive search behavior across title, route, description, and available location text.
+- [ ] Show visible search result counts and a search-specific no-results state.
+- [ ] Add focused tests for search matching, combined search/filter/sort, and restricted-report exclusion.
+- [ ] Verify the search interaction at desktop and mobile breakpoints and save a dedicated checkpoint.
