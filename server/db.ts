@@ -3,6 +3,7 @@ import { drizzle } from "drizzle-orm/mysql2";
 import { cedicoinLedger, evidence, InsertUser, rideOffers, rideRequests, routeSignals, signalCorroborations, users } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 import { storagePut } from "./storage";
+import { isSupportedEvidenceMime } from "../shared/safety";
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
@@ -72,6 +73,7 @@ export async function createRouteSignal(input: typeof routeSignals.$inferInsert)
 }
 
 export async function uploadEvidence(input: { signalId: number; uploaderId: number; filename: string; mimeType: string; base64: string; visibility: "private" | "review_only" | "community_after_review" }) {
+  if (!isSupportedEvidenceMime(input.mimeType)) throw new Error("Unsupported evidence type. Use MP4, WebM, MOV, JPG, PNG, or WebP.");
   const bytes = Buffer.from(input.base64, "base64");
   if (bytes.byteLength > 8 * 1024 * 1024) throw new Error("Evidence file exceeds the 8 MB MVP limit");
   const stored = await storagePut(`evidence/${input.uploaderId}/${input.filename}`, bytes, input.mimeType);

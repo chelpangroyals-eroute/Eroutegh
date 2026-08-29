@@ -1,7 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("./db", async () => {
+  const actual = await vi.importActual<typeof import("./db")>("./db");
+  return { ...actual, createRouteSignal: vi.fn(async (input: unknown) => ({ id: 1, input })) };
+});
 import { appRouter } from "./routers";
 import type { TrpcContext } from "./_core/context";
-import { canPublishSignal, normalizeSignalReviewStatus, normalizeSignalVisibility, rewardForApprovedContribution } from "../shared/safety";
+import { canPublishSignal, isSupportedEvidenceMime, normalizeSignalReviewStatus, normalizeSignalVisibility, rewardForApprovedContribution } from "../shared/safety";
+import { uploadEvidence } from "./db";
 
 function context(role: "user" | "admin" = "user", user: TrpcContext["user"] = undefined): TrpcContext {
   return {
@@ -37,6 +43,20 @@ describe("safety rules", () => {
   it("requires explicit evidence consent at the tRPC boundary", async () => {
     const caller = appRouter.createCaller(context("user"));
     await expect(caller.safety.addEvidence({ signalId: 3, fileKey: "proof.jpg", fileUrl: "https://example.com/proof.jpg", mimeType: "image/jpeg", consentConfirmed: false })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+
+  it("validates evidence MIME types and the upload size limit before storage", async () => {
+    expect(isSupportedEvidenceMime("video/mp4")).toBe(true);
+    expect(isSupportedEvidenceMime("video/x-msvideo")).toBe(false);
+    await expect(uploadEvidence({ signalId: 3, uploaderId: 7, filename: "proof.avi", mimeType: "video/x-msvideo", base64: "AA==", visibility: "review_only" })).rejects.toThrow("Unsupported evidence type");
+    await expect(uploadEvidence({ signalId: 3, uploaderId: 7, filename: "proof.mp4", mimeType: "video/mp4", base64: Buffer.alloc(8 * 1024 * 1024 + 1).toString("base64"), visibility: "review_only" })).rejects.toThrow("8 MB");
+  });
+
+  it("accepts traffic and checkpoint categories and rejects invalid router input", async () => {
+    const caller = appRouter.createCaller(context("user"));
+    await expect(caller.safety.submitSignal({ title: "Traffic hotspot", category: "traffic", latitude: "5.6", longitude: "-0.2", routeName: "Greater Accra", description: "Slow traffic", consentToLocation: true, visibility: "review_only" })).resolves.toMatchObject({ id: 1 });
+    await expect(caller.safety.submitSignal({ title: "Police checkpoint", category: "checkpoint_concern", latitude: "5.6", longitude: "-0.2", routeName: "Greater Accra", description: "Checkpoint concern", consentToLocation: true, visibility: "community_after_review" })).resolves.toMatchObject({ id: 1 });
+    await expect(caller.safety.submitSignal({ title: "Invalid", category: "not_a_category" as never, latitude: "5.6", longitude: "-0.2", routeName: "Greater Accra", description: "Invalid category", consentToLocation: true, visibility: "review_only" })).rejects.toMatchObject({ code: "BAD_REQUEST" });
   });
 
   it("rejects invalid ride lifecycle states before persistence", async () => {

@@ -37,3 +37,16 @@
 - [ ] Implement verifiable owner/reviewer-only evidence retrieval with signed access and retry feedback.
 - [ ] Add Vitest coverage for corroboration deduplication, evidence visibility restrictions, and reward-crediting router boundaries.
 - [ ] Create a typed safer-route query and render route suggestion cards from query results.
+
+- [x] Add a user reporting form for traffic hotspots and police checkpoint concerns.
+- [x] Add optional video evidence selection, consent, size/type validation, and controlled visibility messaging.
+- [x] Preserve restricted handling for checkpoint reports and authenticated submission requirements.
+- [x] Add or update tests for reporting-category validation, evidence consent, and upload limits.
+- [x] Verify the reporting flow with typecheck, tests, build, and responsive preview.
+- [x] Add explicit client/server MIME-type validation for uploaded evidence and reject unsupported files with clear feedback.
+- [x] Add Vitest coverage for allowed reporting categories, evidence upload size/type limits, and consent-gated submission.
+- [x] Run responsive browser verification of the updated reporting form at desktop and mobile widths.
+- [x] Add Vitest cases for supported and unsupported evidence MIME types, upload-size rejection, and allowed reporting categories at the helper or router boundary.
+- [x] Run desktop-width browser verification of the updated reporting form in addition to the mobile check.
+- [x] Add a real router-boundary test that accepts valid traffic/checkpoint categories and rejects an invalid category.
+- [x] Exercise valid traffic and checkpoint submissions through the tRPC router with stubbed persistence, alongside invalid-category rejection.

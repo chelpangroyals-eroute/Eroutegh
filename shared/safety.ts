@@ -15,6 +15,12 @@ export function canPublishSignal(category: SignalCategory, status: ReviewStatus,
   return category !== "checkpoint_concern" && status === "verified" && visibility === "community_after_review";
 }
 
+export const supportedEvidenceMimes = ["video/mp4", "video/webm", "video/quicktime", "image/jpeg", "image/png", "image/webp"] as const;
+
+export function isSupportedEvidenceMime(mimeType: string) {
+  return (supportedEvidenceMimes as readonly string[]).includes(mimeType);
+}
+
 export function rewardForApprovedContribution(kind: "mapping" | "corroborated_report" | "completed_ride") {
   return { mapping: 120, corroborated_report: 80, completed_ride: 60 }[kind];
 }
