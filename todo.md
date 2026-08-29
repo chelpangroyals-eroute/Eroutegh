@@ -99,3 +99,14 @@
 - [ ] Add explicit profile-card loading and error states so KYC and trust fields never show misleading fallbacks.
 - [ ] Add Vitest coverage for protected member-profile access, privacy-safe fields, KYC badge mapping, and verified-only history filtering.
 - [ ] Verify the profile section at both desktop and mobile breakpoints, then save a checkpoint after validation.
+
+- [x] Add an authorized detail view for an individual verified traffic report from profile history.
+- [x] Show exact latitude/longitude and a focused map location without exposing restricted reports publicly.
+- [x] Show uploaded video evidence through signed access with consent, loading, error, and unavailable states.
+- [x] Add report-detail authorization and media-access tests.
+- [x] Verify history-to-detail navigation at desktop and mobile breakpoints, then checkpoint the update.
+- [x] Restrict report-detail access to the report owner or explicitly permitted reviewed-community viewers.
+- [x] Replace raw evidence URLs with consent-gated signed media access.
+- [x] Add an in-app focused map view for the exact report coordinates.
+- [x] Add Vitest coverage for report-detail authorization, consent, visibility, and signed media access.
+- [x] Verify history-to-detail navigation at both desktop and mobile breakpoints and checkpoint the validated update.

@@ -1,8 +1,8 @@
-import { and, count, desc, eq, sql } from "drizzle-orm";
+import { and, count, desc, eq, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { cedicoinLedger, evidence, InsertUser, notifications, rideOffers, rideRequests, routeSignals, signalCorroborations, users } from "../drizzle/schema";
 import { ENV } from "./_core/env";
-import { storagePut } from "./storage";
+import { storageGetSignedUrl, storagePut } from "./storage";
 import { canCorroborateSignal, isSupportedEvidenceMime } from "../shared/safety";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -195,6 +195,16 @@ export async function approveSignal(signalId: number) {
   await db.insert(cedicoinLedger).values({ userId: signal.reporterId, amount: 120, reason: "approved_mapping", referenceId: signalId, note: "Approved route mapping contribution" });
   await createNotification({ userId: signal.reporterId, type: "report_verified", title: "Your route report was verified", body: "Your community road report passed review and is now helping other travellers. Your Cedicoin reward has been recorded.", referenceId: signalId });
   return { signalId, reviewStatus: "verified" as const, reward: 120 };
+}
+
+export async function getVerifiedReportDetail(signalId: number, viewerId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const signal = (await db.select().from(routeSignals).where(and(eq(routeSignals.id, signalId), eq(routeSignals.reviewStatus, "verified"), or(eq(routeSignals.reporterId, viewerId), eq(routeSignals.visibility, "community_after_review")))).limit(1))[0];
+  if (!signal) return undefined;
+  const reportEvidence = await db.select({ id: evidence.id, fileKey: evidence.fileKey, mimeType: evidence.mimeType, visibility: evidence.visibility, consentConfirmed: evidence.consentConfirmed }).from(evidence).where(eq(evidence.signalId, signalId)).limit(10);
+  const visibleEvidence = await Promise.all(reportEvidence.filter((item) => item.consentConfirmed && (item.visibility === "community_after_review" || signal.reporterId === viewerId)).map(async (item) => ({ id: item.id, mimeType: item.mimeType, visibility: item.visibility, fileUrl: await storageGetSignedUrl(item.fileKey) })));
+  return { id: signal.id, title: signal.title, category: signal.category, latitude: signal.latitude, longitude: signal.longitude, routeName: signal.routeName, description: signal.description, reviewStatus: signal.reviewStatus, corroborationCount: signal.corroborationCount, createdAt: signal.createdAt, evidence: visibleEvidence };
 }
 
 export async function getRewardHistory(userId: number, limit = 20) {

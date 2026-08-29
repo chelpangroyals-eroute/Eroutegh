@@ -3,7 +3,7 @@ import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { adminProcedure, protectedProcedure, publicProcedure, router } from "./_core/trpc";
-import { addEvidence, approveSignal, corroborateSignal, createRideOffer, createRideRequest, createRouteSignal, completeRideAndReward, getCedicoinBalance, getMemberProfile, getRewardHistory, issueReward, listNotifications, listMyRideActivity, markNotificationRead, listOpenRideRequests, listVisibleSignals, updateRideOfferStatus, updateRideRequestStatus, uploadEvidence } from "./db";
+import { addEvidence, approveSignal, corroborateSignal, createRideOffer, createRideRequest, createRouteSignal, completeRideAndReward, getCedicoinBalance, getMemberProfile, getRewardHistory, getVerifiedReportDetail, issueReward, listNotifications, listMyRideActivity, markNotificationRead, listOpenRideRequests, listVisibleSignals, updateRideOfferStatus, updateRideRequestStatus, uploadEvidence } from "./db";
 
 const signalCategory = z.enum(["traffic", "danger_area", "road_condition", "checkpoint_concern", "route_tip"]);
 
@@ -39,7 +39,10 @@ export const appRouter = router({
     history: protectedProcedure.input(z.object({ limit: z.number().int().min(1).max(50).default(20) }).optional()).query(({ ctx, input }) => getRewardHistory(ctx.user.id, input?.limit ?? 20)),
     issue: adminProcedure.input(z.object({ userId: z.number().int().positive(), amount: z.number().int().positive().max(10000), reason: z.enum(["approved_mapping", "corroborated_report", "completed_ride"]), referenceId: z.number().int().positive().optional() })).mutation(({ input }) => issueReward(input.userId, input.amount, input.reason, input.referenceId)),
   }),
-  members: router({ me: protectedProcedure.query(({ ctx }) => getMemberProfile(ctx.user.id)) }),
+  members: router({
+    me: protectedProcedure.query(({ ctx }) => getMemberProfile(ctx.user.id)),
+    reportDetail: protectedProcedure.input(z.object({ signalId: z.number().int().positive() })).query(({ ctx, input }) => getVerifiedReportDetail(input.signalId, ctx.user.id)),
+  }),
   rides: router({
     openRequests: publicProcedure.input(z.object({ limit: z.number().int().min(1).max(50).default(25) }).optional()).query(({ input }) => listOpenRideRequests(input?.limit ?? 25)),
     myActivity: protectedProcedure.query(({ ctx }) => listMyRideActivity(ctx.user.id)),
