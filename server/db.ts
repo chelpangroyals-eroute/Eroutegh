@@ -47,9 +47,10 @@ export async function getUserById(id: number) {
 export async function getMemberProfile(id: number) {
   const profile = await getUserById(id);
   const db = await getDb();
-  if (!profile || !db) return profile ? { ...profile, routeHistoryCount: 0 } : undefined;
+  if (!profile || !db) return profile ? { ...profile, routeHistoryCount: 0, verifiedReports: [] } : undefined;
   const history = await db.select({ total: count(routeSignals.id) }).from(routeSignals).where(eq(routeSignals.reporterId, id));
-  return { ...profile, routeHistoryCount: Number(history[0]?.total ?? 0) };
+  const verifiedReports = await db.select({ id: routeSignals.id, title: routeSignals.title, category: routeSignals.category, routeName: routeSignals.routeName, reviewStatus: routeSignals.reviewStatus, corroborationCount: routeSignals.corroborationCount, createdAt: routeSignals.createdAt }).from(routeSignals).where(and(eq(routeSignals.reporterId, id), eq(routeSignals.reviewStatus, "verified"))).orderBy(desc(routeSignals.createdAt)).limit(20);
+  return { ...profile, routeHistoryCount: Number(history[0]?.total ?? 0), verifiedReports };
 }
 
 export async function getUserByOpenId(openId: string) {

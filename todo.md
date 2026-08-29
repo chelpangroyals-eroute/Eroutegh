@@ -88,3 +88,14 @@
 - [ ] Trigger a privacy-safe notification when the passenger’s ride request transitions to matched.
 - [ ] Add Vitest coverage for notification creation, ownership, unread/read transitions, and privacy-safe message content.
 - [ ] Verify notification refresh and mark-read behavior at desktop and mobile breakpoints, then checkpoint the update.
+
+- [x] Add an authenticated profile section with KYC verification status and safety-focused identity copy.
+- [x] Add a privacy-safe trust rating summary based on verified community contributions.
+- [x] Add verified traffic-report history with category, route, review status, corroboration count, and date.
+- [x] Add loading, empty, and error states for profile and verified-report history queries.
+- [x] Add tests for profile ownership, contact-detail privacy, KYC badge mapping, and verified-history filtering.
+- [x] Verify the profile section at desktop and mobile breakpoints, then checkpoint the update.
+- [ ] Render verified report category, explicit review status, and report date in profile history.
+- [ ] Add explicit profile-card loading and error states so KYC and trust fields never show misleading fallbacks.
+- [ ] Add Vitest coverage for protected member-profile access, privacy-safe fields, KYC badge mapping, and verified-only history filtering.
+- [ ] Verify the profile section at both desktop and mobile breakpoints, then save a checkpoint after validation.
