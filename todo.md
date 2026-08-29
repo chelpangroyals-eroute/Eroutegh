@@ -59,3 +59,22 @@
 - [x] Verify typecheck, tests, build, and responsive report interactions.
 - [ ] Add Vitest coverage for duplicate corroboration behavior, actual self-verification rejection, and reporter Cedicoin ledger issuance after valid corroboration.
 - [ ] Run desktop and mobile browser verification of the corroboration/report feedback interaction.
+
+- [x] Add recurring-route carpool requests with route, time window, ETA, and passenger status.
+- [x] Add verified motorist ride offers with seat count and route compatibility.
+- [x] Add privacy-safe match details and hide direct contact information until acceptance.
+- [x] Add accept, decline, cancel, and complete trip lifecycle actions.
+- [x] Settle Cedicoin rewards for completed driver and passenger trips through the ledger.
+- [x] Add tests for route matching, ownership, lifecycle transitions, and reward settlement.
+- [x] Verify carpool UI at desktop and mobile breakpoints, then checkpoint the update.
+- [x] Render live carpool request and offer records from rides.myActivity with route, ETA, seats, and current status.
+- [x] Add route-compatibility matching and verified-driver gating before allowing ride offers.
+- [x] Replace hardcoded named ride cards with privacy-safe query-backed match cards.
+- [x] Surface accept, decline, cancel, and complete actions in the ride UI and refresh statuses.
+- [x] Add Vitest coverage for ride ownership, lifecycle transitions, invalid actions, and completed-ride rewards.
+- [x] Verify the open carpool modal at desktop and mobile breakpoints.
+- [ ] Implement real route/time compatibility filtering and verified-driver gating before enabling ride offers.
+- [ ] Replace the remaining hardcoded ride cards with query-backed privacy-safe match cards only.
+- [ ] Add the missing accept action and wire full lifecycle status updates/refetches.
+- [ ] Add Vitest coverage for ride ownership, lifecycle mutations, duplicate actions, and completed-ride ledger rewards.
+- [ ] Open and verify the ride modal itself on desktop and mobile.

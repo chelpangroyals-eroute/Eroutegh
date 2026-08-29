@@ -119,6 +119,14 @@ export async function createRideRequest(input: typeof rideRequests.$inferInsert)
   return { id: result[0].insertId };
 }
 
+export async function listMyRideActivity(userId: number) {
+  const db = await getDb();
+  if (!db) return { requests: [], offers: [] };
+  const requests = await db.select({ id: rideRequests.id, origin: rideRequests.origin, destination: rideRequests.destination, departureWindow: rideRequests.departureWindow, etaMinutes: rideRequests.etaMinutes, status: rideRequests.status, createdAt: rideRequests.createdAt }).from(rideRequests).where(eq(rideRequests.passengerId, userId)).orderBy(desc(rideRequests.createdAt)).limit(20);
+  const offers = await db.select({ id: rideOffers.id, requestId: rideOffers.requestId, seatsAvailable: rideOffers.seatsAvailable, status: rideOffers.status, createdAt: rideOffers.createdAt }).from(rideOffers).where(eq(rideOffers.driverId, userId)).orderBy(desc(rideOffers.createdAt)).limit(20);
+  return { requests, offers };
+}
+
 export async function listOpenRideRequests(limit = 25) {
   const db = await getDb();
   if (!db) return [];

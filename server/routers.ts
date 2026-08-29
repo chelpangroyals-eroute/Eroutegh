@@ -3,7 +3,7 @@ import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { adminProcedure, protectedProcedure, publicProcedure, router } from "./_core/trpc";
-import { addEvidence, approveSignal, corroborateSignal, createRideOffer, createRideRequest, createRouteSignal, completeRideAndReward, getCedicoinBalance, getMemberProfile, getRewardHistory, issueReward, listOpenRideRequests, listVisibleSignals, updateRideOfferStatus, updateRideRequestStatus, uploadEvidence } from "./db";
+import { addEvidence, approveSignal, corroborateSignal, createRideOffer, createRideRequest, createRouteSignal, completeRideAndReward, getCedicoinBalance, getMemberProfile, getRewardHistory, issueReward, listMyRideActivity, listOpenRideRequests, listVisibleSignals, updateRideOfferStatus, updateRideRequestStatus, uploadEvidence } from "./db";
 
 const signalCategory = z.enum(["traffic", "danger_area", "road_condition", "checkpoint_concern", "route_tip"]);
 
@@ -38,6 +38,7 @@ export const appRouter = router({
   members: router({ me: protectedProcedure.query(({ ctx }) => getMemberProfile(ctx.user.id)) }),
   rides: router({
     openRequests: publicProcedure.input(z.object({ limit: z.number().int().min(1).max(50).default(25) }).optional()).query(({ input }) => listOpenRideRequests(input?.limit ?? 25)),
+    myActivity: protectedProcedure.query(({ ctx }) => listMyRideActivity(ctx.user.id)),
     request: protectedProcedure.input(z.object({ origin: z.string().min(2).max(160), destination: z.string().min(2).max(160), departureWindow: z.string().min(2).max(80), etaMinutes: z.number().int().positive().max(600).optional() })).mutation(({ ctx, input }) => createRideRequest({ ...input, passengerId: ctx.user.id })),
     offer: protectedProcedure.input(z.object({ requestId: z.number().int().positive(), seatsAvailable: z.number().int().positive().max(8).default(1) })).mutation(({ ctx, input }) => createRideOffer({ ...input, driverId: ctx.user.id })),
     updateRequestStatus: protectedProcedure.input(z.object({ requestId: z.number().int().positive(), status: z.enum(["matched", "cancelled", "completed"]) })).mutation(({ ctx, input }) => updateRideRequestStatus(input.requestId, ctx.user.id, input.status)),
