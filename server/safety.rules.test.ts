@@ -38,4 +38,10 @@ describe("safety rules", () => {
     const caller = appRouter.createCaller(context("user"));
     await expect(caller.safety.addEvidence({ signalId: 3, fileKey: "proof.jpg", fileUrl: "https://example.com/proof.jpg", mimeType: "image/jpeg", consentConfirmed: false })).rejects.toMatchObject({ code: "BAD_REQUEST" });
   });
+
+  it("rejects invalid ride lifecycle states before persistence", async () => {
+    const caller = appRouter.createCaller(context("user"));
+    await expect(caller.rides.updateRequestStatus({ requestId: 3, status: "open" as never })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    await expect(caller.rides.updateOfferStatus({ offerId: 3, status: "offered" as never })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
 });

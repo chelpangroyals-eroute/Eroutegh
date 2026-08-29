@@ -1,7 +1,8 @@
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, count, desc, eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { cedicoinLedger, evidence, InsertUser, rideOffers, rideRequests, routeSignals, signalCorroborations, users } from "../drizzle/schema";
 import { ENV } from "./_core/env";
+import { storagePut } from "./storage";
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
@@ -42,6 +43,14 @@ export async function getUserById(id: number) {
   return result[0];
 }
 
+export async function getMemberProfile(id: number) {
+  const profile = await getUserById(id);
+  const db = await getDb();
+  if (!profile || !db) return profile ? { ...profile, routeHistoryCount: 0 } : undefined;
+  const history = await db.select({ total: count(routeSignals.id) }).from(routeSignals).where(eq(routeSignals.reporterId, id));
+  return { ...profile, routeHistoryCount: Number(history[0]?.total ?? 0) };
+}
+
 export async function getUserByOpenId(openId: string) {
   const db = await getDb();
   if (!db) return undefined;
@@ -60,6 +69,13 @@ export async function createRouteSignal(input: typeof routeSignals.$inferInsert)
   if (!db) throw new Error("Database unavailable");
   const result = await db.insert(routeSignals).values({ ...input, visibility: input.category === "checkpoint_concern" ? "review_only" : (input.visibility ?? "review_only"), reviewStatus: input.category === "checkpoint_concern" ? "restricted" : "pending" });
   return { id: result[0].insertId };
+}
+
+export async function uploadEvidence(input: { signalId: number; uploaderId: number; filename: string; mimeType: string; base64: string; visibility: "private" | "review_only" | "community_after_review" }) {
+  const bytes = Buffer.from(input.base64, "base64");
+  if (bytes.byteLength > 8 * 1024 * 1024) throw new Error("Evidence file exceeds the 8 MB MVP limit");
+  const stored = await storagePut(`evidence/${input.uploaderId}/${input.filename}`, bytes, input.mimeType);
+  return addEvidence({ signalId: input.signalId, uploaderId: input.uploaderId, fileKey: stored.key, fileUrl: stored.url, mimeType: input.mimeType, visibility: input.visibility, consentConfirmed: true });
 }
 
 export async function addEvidence(input: typeof evidence.$inferInsert) {
@@ -122,6 +138,40 @@ export async function createRideOffer(input: typeof rideOffers.$inferInsert) {
   if (!db) throw new Error("Database unavailable");
   const result = await db.insert(rideOffers).values(input);
   return { id: result[0].insertId };
+}
+
+export async function approveSignal(signalId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database unavailable");
+  const rows = await db.select({ reporterId: routeSignals.reporterId }).from(routeSignals).where(eq(routeSignals.id, signalId)).limit(1);
+  const signal = rows[0];
+  if (!signal) throw new Error("Signal not found");
+  await db.update(routeSignals).set({ reviewStatus: "verified", visibility: "community_after_review" }).where(eq(routeSignals.id, signalId));
+  await db.insert(cedicoinLedger).values({ userId: signal.reporterId, amount: 120, reason: "approved_mapping", referenceId: signalId, note: "Approved route mapping contribution" });
+  return { signalId, reviewStatus: "verified" as const, reward: 120 };
+}
+
+export async function getRewardHistory(userId: number, limit = 20) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select({ id: cedicoinLedger.id, amount: cedicoinLedger.amount, reason: cedicoinLedger.reason, note: cedicoinLedger.note, createdAt: cedicoinLedger.createdAt }).from(cedicoinLedger).where(eq(cedicoinLedger.userId, userId)).orderBy(desc(cedicoinLedger.createdAt)).limit(limit);
+}
+
+export async function completeRideAndReward(offerId: number, driverId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database unavailable");
+  return db.transaction(async (tx) => {
+    const offers = await tx.select().from(rideOffers).where(and(eq(rideOffers.id, offerId), eq(rideOffers.driverId, driverId))).limit(1);
+    const offer = offers[0];
+    if (!offer) throw new Error("Ride offer not found");
+    const requests = await tx.select().from(rideRequests).where(eq(rideRequests.id, offer.requestId)).limit(1);
+    const request = requests[0];
+    if (!request) throw new Error("Ride request not found");
+    await tx.update(rideOffers).set({ status: "completed" }).where(eq(rideOffers.id, offerId));
+    await tx.update(rideRequests).set({ status: "completed" }).where(eq(rideRequests.id, request.id));
+    await tx.insert(cedicoinLedger).values([{ userId: driverId, amount: 60, reason: "completed_ride", referenceId: offerId, note: "Completed a verified ride offer" }, { userId: request.passengerId, amount: 30, reason: "completed_ride", referenceId: request.id, note: "Completed a verified ride request" }]);
+    return { offerId, requestId: request.id, status: "completed" as const };
+  });
 }
 
 export async function getCedicoinBalance(userId: number) {
