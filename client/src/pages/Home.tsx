@@ -1,33 +1,153 @@
-import { useAuth } from "@/_core/hooks/useAuth";
+import { useMemo, useState } from "react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  AlertTriangle,
+  ArrowUpRight,
+  BadgeCheck,
+  Bell,
+  CarFront,
+  ChevronRight,
+  CircleHelp,
+  Clock3,
+  Compass,
+  FileCheck2,
+  Flag,
+  Gauge,
+  Gem,
+  LocateFixed,
+  MapPin,
+  Menu,
+  Navigation,
+  Plus,
+  Route as RouteIcon,
+  ShieldCheck,
+  Sparkles,
+  Users,
+  Video,
+  WalletCards,
+  X,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
-import { Streamdown } from 'streamdown';
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+import { cn } from "@/lib/utils";
 
-/**
- * All content in this page are only for example, replace with your own feature implementation
- * When building pages, remember your instructions in Frontend Workflow, Frontend Best Practices, Design Guide and Common Pitfalls
- */
+const routes = [
+  { id: "accra-kasoa", name: "Accra → Kasoa", meta: "22.6 km · 48 min", status: "steady", confidence: 92, color: "emerald" },
+  { id: "tema-accra", name: "Tema → Accra CBD", meta: "27.4 km · 1h 06m", status: "slow", confidence: 87, color: "amber" },
+  { id: "madina-37", name: "Madina → 37 Military", meta: "14.8 km · 38 min", status: "clear", confidence: 95, color: "sky" },
+];
+
+const reports = [
+  { type: "Traffic", title: "Heavy merge near Mallam Junction", time: "12 min ago", tone: "amber", icon: Gauge },
+  { type: "Road condition", title: "Potholes reported on George Walker Bush Hwy", time: "34 min ago", tone: "rose", icon: AlertTriangle },
+  { type: "Verified route", title: "Community confirmed a calmer Kasoa corridor", time: "1 hr ago", tone: "emerald", icon: BadgeCheck },
+];
+
+function Logo() {
+  return (
+    <div className="flex items-center gap-3">
+      <div className="brand-mark"><RouteIcon className="h-5 w-5" strokeWidth={2.5} /></div>
+      <div>
+        <div className="font-display text-[1.22rem] font-semibold tracking-tight text-slate-950">eroute<span className="text-[#e06b3c]">gh</span></div>
+        <div className="text-[0.58rem] font-semibold uppercase tracking-[0.22em] text-slate-500">Move with confidence</div>
+      </div>
+    </div>
+  );
+}
+
+function MapCanvas({ activeRoute, onSelectRoute }: { activeRoute: string; onSelectRoute: (id: string) => void }) {
+  return (
+    <div className="map-canvas relative min-h-[445px] overflow-hidden rounded-[1.6rem] border border-white/70 shadow-inner">
+      <div className="map-grid absolute inset-0 opacity-70" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(255,255,255,.65),transparent_45%)]" />
+      <div className="absolute left-[9%] top-[22%] text-[10px] font-bold uppercase tracking-[0.24em] text-slate-500/75">Greater Accra region</div>
+      <div className="absolute right-[10%] top-[18%] rounded-full bg-white/80 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500 shadow-sm">Live community signals</div>
+      <svg className="absolute inset-0 h-full w-full" viewBox="0 0 800 450" preserveAspectRatio="none" aria-label="Illustrated route map of Greater Accra">
+        <path d="M-20 360 C 100 330, 170 240, 290 270 S 470 410, 820 90" fill="none" stroke="#d4ddd6" strokeWidth="26" strokeLinecap="round" />
+        <path d="M-20 360 C 100 330, 170 240, 290 270 S 470 410, 820 90" fill="none" stroke="#ffffff" strokeWidth="18" strokeLinecap="round" />
+        <path d="M30 130 C 160 170, 230 230, 355 210 S 590 160, 825 260" fill="none" stroke="#d4ddd6" strokeWidth="20" strokeLinecap="round" />
+        <path d="M30 130 C 160 170, 230 230, 355 210 S 590 160, 825 260" fill="none" stroke="#ffffff" strokeWidth="12" strokeLinecap="round" />
+        <path d="M178 450 C 205 350, 310 290, 360 210 S 450 60, 520 -20" fill="none" stroke="#d4ddd6" strokeWidth="17" strokeLinecap="round" />
+        <path d="M178 450 C 205 350, 310 290, 360 210 S 450 60, 520 -20" fill="none" stroke="#ffffff" strokeWidth="10" strokeLinecap="round" />
+        <path d="M-20 360 C 100 330, 170 240, 290 270 S 470 410, 820 90" fill="none" stroke="#2d9171" strokeWidth="7" strokeLinecap="round" strokeDasharray="1 0" opacity=".92" />
+        <path d="M30 130 C 160 170, 230 230, 355 210 S 590 160, 825 260" fill="none" stroke="#e3a53d" strokeWidth="6" strokeLinecap="round" opacity=".9" />
+        <path d="M178 450 C 205 350, 310 290, 360 210 S 450 60, 520 -20" fill="none" stroke="#5294a8" strokeWidth="5" strokeLinecap="round" opacity=".8" />
+      </svg>
+      <button className="map-pin pin-accra" onClick={() => onSelectRoute("accra-kasoa")}><span /><strong>Accra CBD</strong></button>
+      <button className="map-pin pin-kasoa" onClick={() => onSelectRoute("accra-kasoa")}><span /><strong>Kasoa</strong></button>
+      <button className="map-pin pin-tema" onClick={() => onSelectRoute("tema-accra")}><span /><strong>Tema</strong></button>
+      <button className="map-pin pin-madina" onClick={() => onSelectRoute("madina-37")}><span /><strong>Madina</strong></button>
+      <div className="absolute bottom-5 left-5 flex flex-wrap gap-2 rounded-2xl border border-white/70 bg-white/80 p-2.5 shadow-lg backdrop-blur">
+        <div className="map-legend"><span className="legend-dot bg-[#2d9171]" /> Clear</div>
+        <div className="map-legend"><span className="legend-dot bg-[#e3a53d]" /> Slow</div>
+        <div className="map-legend"><span className="legend-dot bg-[#d05c5c]" /> Caution</div>
+      </div>
+      <div className="absolute bottom-5 right-5 flex flex-col gap-2">
+        <button className="map-control"><Plus className="h-4 w-4" /></button>
+        <button className="map-control"><span className="h-4 w-4 text-lg leading-3">−</span></button>
+        <button className="map-control"><LocateFixed className="h-4 w-4" /></button>
+      </div>
+    </div>
+  );
+}
+
 export default function Home() {
-  // The useAuth hook provides authentication state.
-  // To implement login/logout, call logout(), or start login from an event
-  // handler: onClick={() => startLogin()} (imported from "@/const"). Never call
-  // startLogin() during render (no href={startLogin()}) — it mints a one-time
-  // nonce cookie and must run only at the moment of navigation.
-  let { user, loading, error, isAuthenticated, logout } = useAuth();
-
-  // If theme is switchable in App.tsx, we can implement theme toggling like this:
-  // const { theme, toggleTheme } = useTheme();
+  const [activeRoute, setActiveRoute] = useState("accra-kasoa");
+  const [mobileNav, setMobileNav] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportCategory, setReportCategory] = useState("traffic");
+  const [reportText, setReportText] = useState("");
+  const [locationConsent, setLocationConsent] = useState(false);
+  const [reportSubmitted, setReportSubmitted] = useState(false);
+  const route = useMemo(() => routes.find((item) => item.id === activeRoute) ?? routes[0], [activeRoute]);
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <main>
-        {/* Example: lucide-react for icons */}
-        <Loader2 className="animate-spin" />
-        Example Page
-        {/* Example: Streamdown for markdown rendering */}
-        <Streamdown>Any **markdown** content</Streamdown>
-        <Button variant="default">Example Button</Button>
+    <div className="min-h-screen bg-[#f7f8f4] text-slate-900">
+      <header className="border-b border-slate-200/75 bg-[#fbfcf9]/90 backdrop-blur-xl">
+        <div className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between px-5 lg:px-10">
+          <Logo />
+          <nav className="hidden items-center gap-1 rounded-full border border-slate-200 bg-white/70 p-1 md:flex">
+            {["Explore", "Report", "Ride together", "Rewards"].map((item, index) => (
+              <button key={item} className={cn("rounded-full px-4 py-2 text-sm font-medium transition", index === 0 ? "bg-slate-950 text-white shadow-sm" : "text-slate-600 hover:bg-slate-100 hover:text-slate-950")}>{item}</button>
+            ))}
+          </nav>
+          <div className="hidden items-center gap-3 md:flex">
+            <button className="relative rounded-full p-2.5 text-slate-500 transition hover:bg-white hover:text-slate-900"><Bell className="h-[18px] w-[18px]" /><span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-[#e06b3c]" /></button>
+            <div className="flex items-center gap-2.5 rounded-full border border-slate-200 bg-white px-2 py-1.5 shadow-sm"><div className="avatar">SM</div><span className="pr-2 text-sm font-semibold">Shafiq</span></div>
+          </div>
+          <button className="rounded-full border border-slate-200 bg-white p-2.5 md:hidden" onClick={() => setMobileNav(!mobileNav)}>{mobileNav ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
+        </div>
+        {mobileNav && <div className="border-t border-slate-200 bg-white px-5 py-4 md:hidden"><div className="grid gap-2">{["Explore", "Report an incident", "Ride together", "Rewards wallet"].map((item) => <button key={item} className="rounded-xl px-4 py-3 text-left text-sm font-semibold text-slate-700 hover:bg-slate-50">{item}</button>)}</div></div>}
+      </header>
+
+      <main className="mx-auto max-w-[1440px] px-5 py-8 lg:px-10 lg:py-10">
+        <section className="mb-8 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+          <div><div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#2d9171]"><span className="h-2 w-2 rounded-full bg-[#2d9171] shadow-[0_0_0_4px_rgba(45,145,113,.12)]" /> Community intelligence, Ghana</div><h1 className="font-display max-w-2xl text-4xl font-semibold leading-[1.05] tracking-[-0.045em] text-slate-950 md:text-5xl">Move through Ghana<br /><span className="text-[#2d9171]">with confidence.</span></h1><p className="mt-4 max-w-xl text-[15px] leading-7 text-slate-500">See what the road is saying right now. Compare conditions, choose calmer corridors, and contribute verified knowledge that keeps everyone moving.</p></div>
+          <div className="flex items-center gap-2"><Button variant="outline" className="rounded-full border-slate-200 bg-white px-4 shadow-sm"><CircleHelp className="mr-2 h-4 w-4" /> How it works</Button><Button onClick={() => setReportOpen(true)} className="rounded-full bg-[#e06b3c] px-5 text-white shadow-[0_8px_20px_rgba(224,107,60,.2)] hover:bg-[#c9572d]"><Flag className="mr-2 h-4 w-4" /> Report a road signal</Button></div>
+        </section>
+
+        <section className="grid gap-5 xl:grid-cols-[1fr_355px]">
+          <div className="space-y-5">
+            <Card className="overflow-hidden rounded-[1.65rem] border-0 bg-white shadow-[0_14px_45px_rgba(31,54,45,.07)]"><CardContent className="p-3 sm:p-4"><div className="mb-3 flex flex-wrap items-center justify-between gap-3 px-2"><div><div className="flex items-center gap-2"><h2 className="font-display text-xl font-semibold tracking-tight">Route intelligence</h2><Badge className="border-0 bg-[#e9f5ef] text-[#287e63] hover:bg-[#e9f5ef]"><span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-[#2d9171]" /> Updating</Badge></div><p className="mt-1 text-sm text-slate-500">Greater Accra · Signals from the last 90 minutes</p></div><button className="flex items-center gap-1 text-sm font-semibold text-[#287e63] hover:text-[#1d5f4b]">Full map <ArrowUpRight className="h-4 w-4" /></button></div><MapCanvas activeRoute={activeRoute} onSelectRoute={setActiveRoute} /></CardContent></Card>
+            <div className="grid gap-5 md:grid-cols-3">{routes.map((item) => <button key={item.id} onClick={() => setActiveRoute(item.id)} className={cn("route-card text-left", activeRoute === item.id && "route-card-active")}><div className="mb-4 flex items-start justify-between"><div className={cn("route-icon", `route-${item.color}`)}><Navigation className="h-4 w-4" /></div><span className={cn("status-pill", item.status === "slow" ? "status-slow" : "status-clear")}>{item.status}</span></div><div className="font-display text-[17px] font-semibold tracking-tight">{item.name}</div><div className="mt-1 text-sm text-slate-500">{item.meta}</div><div className="mt-4 flex items-center justify-between text-[11px] font-semibold uppercase tracking-[.12em] text-slate-400"><span>Confidence</span><span className="text-slate-700">{item.confidence}%</span></div><Progress value={item.confidence} className="mt-2 h-1.5 bg-slate-100 [&>div]:bg-[#2d9171]" /></button>)}</div>
+          </div>
+
+          <aside className="space-y-5">
+            <Card className="overflow-hidden rounded-[1.65rem] border-0 bg-[#173c37] text-white shadow-[0_14px_45px_rgba(23,60,55,.18)]"><CardContent className="relative p-6"><div className="absolute -right-10 -top-16 h-40 w-40 rounded-full border-[22px] border-[#2d9171]/30" /><div className="relative"><div className="mb-8 flex items-center justify-between"><span className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.16em] text-[#b5d9ca]"><WalletCards className="h-4 w-4" /> Your Cedicoin</span><Gem className="h-5 w-5 text-[#e3a53d]" /></div><div className="font-display text-4xl font-semibold tracking-tight">2,480 <span className="text-lg font-medium text-[#b5d9ca]">CED</span></div><p className="mt-2 text-sm text-[#b5d9ca]">+320 this month · Rank 14 in Accra</p><div className="mt-7 flex items-center justify-between rounded-2xl border border-white/10 bg-white/10 p-3"><div><div className="text-xs text-[#b5d9ca]">Next reward</div><div className="mt-1 text-sm font-semibold">Trusted mapper</div></div><div className="text-right"><div className="text-xs text-[#b5d9ca]">72%</div><Progress value={72} className="mt-1 h-1.5 w-20 bg-white/20 [&>div]:bg-[#e3a53d]" /></div></div><button className="mt-5 flex w-full items-center justify-center gap-1 text-sm font-semibold text-[#d2ece0] hover:text-white">View rewards history <ChevronRight className="h-4 w-4" /></button></div></CardContent></Card>
+
+            <Card className="rounded-[1.65rem] border-0 bg-white shadow-[0_14px_45px_rgba(31,54,45,.07)]"><CardHeader className="px-6 pb-3 pt-6"><div className="flex items-center justify-between"><CardTitle className="font-display text-xl tracking-tight">Community pulse</CardTitle><span className="text-xs font-semibold text-slate-400">Today</span></div></CardHeader><CardContent className="space-y-1 px-3 pb-4">{reports.map((report) => { const Icon = report.icon; return <div key={report.title} className="flex gap-3 rounded-2xl p-3 transition hover:bg-slate-50"><div className={cn("mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl", report.tone === "amber" ? "bg-[#fff3da] text-[#c38b2b]" : report.tone === "rose" ? "bg-[#fce8e5] text-[#c75c53]" : "bg-[#e7f4ee] text-[#2d9171]")}><Icon className="h-4 w-4" /></div><div className="min-w-0"><div className="text-[11px] font-bold uppercase tracking-[.12em] text-slate-400">{report.type}</div><div className="mt-1 text-sm font-semibold leading-5 text-slate-800">{report.title}</div><div className="mt-1 text-xs text-slate-400">{report.time}</div></div></div> })}</CardContent></Card>
+
+            <Card className="rounded-[1.65rem] border border-[#d8ebe0] bg-[#eef8f1] shadow-none"><CardContent className="p-5"><div className="flex items-start gap-3"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#2d9171] shadow-sm"><ShieldCheck className="h-5 w-5" /></div><div><div className="text-sm font-bold text-[#245d4b]">Safety-first by design</div><p className="mt-1.5 text-xs leading-5 text-[#4c7867]">Sensitive reports stay private until reviewed. Real-time enforcement locations are never shown publicly.</p></div></div></CardContent></Card>
+          </aside>
+        </section>
+
+        <section className="mt-8 grid gap-5 lg:grid-cols-[1.2fr_.8fr]"><Card className="rounded-[1.65rem] border-0 bg-white shadow-[0_14px_45px_rgba(31,54,45,.07)]"><CardContent className="flex flex-col justify-between gap-6 p-6 sm:flex-row sm:items-center"><div className="flex items-start gap-4"><div className="feature-icon bg-[#fff0e9] text-[#e06b3c]"><CarFront className="h-5 w-5" /></div><div><div className="flex items-center gap-2"><h3 className="font-display text-xl font-semibold tracking-tight">Ride together, safely</h3><Badge variant="outline" className="border-[#e6cdbf] text-[10px] uppercase tracking-wider text-[#b55c39]">New</Badge></div><p className="mt-1.5 max-w-lg text-sm leading-6 text-slate-500">Find verified people travelling your route at your usual time. Share the journey, not your private details.</p></div></div><Button className="shrink-0 rounded-full bg-slate-950 px-5 text-white hover:bg-slate-800">Find a ride <ArrowUpRight className="ml-2 h-4 w-4" /></Button></CardContent></Card><Card className="rounded-[1.65rem] border-0 bg-[#f2eee8] shadow-none"><CardContent className="flex items-center gap-4 p-6"><div className="feature-icon bg-white text-[#b26d45]"><Sparkles className="h-5 w-5" /></div><div><div className="font-display text-lg font-semibold tracking-tight text-slate-800">Your impact matters</div><p className="mt-1 text-sm text-slate-500">12 helpful signals this month</p></div><ChevronRight className="ml-auto h-5 w-5 text-slate-400" /></CardContent></Card></section>
       </main>
+
+      {reportOpen && <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/35 p-4 backdrop-blur-sm sm:items-center"><div className="w-full max-w-lg rounded-[1.7rem] bg-white p-6 shadow-2xl"><div className="flex items-start justify-between"><div><div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[.16em] text-[#e06b3c]"><Flag className="h-4 w-4" /> New road signal</div><h2 className="font-display text-2xl font-semibold tracking-tight">Help someone travel safer</h2><p className="mt-2 text-sm leading-6 text-slate-500">Reports are reviewed before sensitive details can be shared. Your location is only attached with your consent.</p></div><button className="rounded-full p-2 hover:bg-slate-100" onClick={() => setReportOpen(false)}><X className="h-5 w-5" /></button></div>{reportSubmitted ? <div className="mt-8 rounded-2xl border border-[#cde6d8] bg-[#f0faf4] p-5 text-center"><div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#2d9171] shadow-sm"><BadgeCheck className="h-6 w-6" /></div><h3 className="mt-3 font-display text-lg font-semibold text-[#245d4b]">Signal received for review</h3><p className="mt-1 text-sm leading-6 text-[#4c7867]">Thank you for helping another traveller. We’ll keep sensitive details private while the community team checks the report.</p><Button className="mt-4 rounded-full bg-[#245d4b] px-6 text-white hover:bg-[#173c37]" onClick={() => { setReportOpen(false); setReportSubmitted(false); }}>Done</Button></div> : <><div className="mt-6 grid grid-cols-2 gap-3">{[[AlertTriangle, "Traffic or delay", "traffic"], [Video, "Evidence upload", "evidence"], [MapPin, "Road condition", "road_condition"], [FileCheck2, "Checkpoint concern", "checkpoint_concern"]].map(([Icon, label, value]) => <button key={label as string} onClick={() => setReportCategory(value as string)} className={cn("flex items-center gap-3 rounded-2xl border p-4 text-left text-sm font-semibold transition", reportCategory === value ? "border-[#2d9171] bg-[#f1f8f4] text-[#245d4b]" : "border-slate-200 text-slate-700 hover:border-[#2d9171] hover:bg-[#f1f8f4]")}><div className="rounded-xl bg-slate-100 p-2 text-slate-500"><Icon className="h-4 w-4" /></div>{label as string}</button>)}</div><Textarea value={reportText} onChange={(event) => setReportText(event.target.value)} className="mt-4 min-h-[92px] resize-none rounded-2xl border-slate-200" placeholder="What should other travellers know? Avoid names, faces, or details that could identify someone without consent." /><label className="mt-4 flex items-start gap-3 rounded-xl bg-slate-50 p-3 text-xs leading-5 text-slate-600"><Checkbox checked={locationConsent} onCheckedChange={(checked) => setLocationConsent(checked === true)} className="mt-0.5" /><span>I consent to attaching my approximate location to help verify this signal. I understand precise enforcement locations are not published.</span></label><div className="mt-4 flex items-center gap-2 rounded-xl bg-[#fff8ed] p-3 text-xs leading-5 text-[#8c6a35]"><ShieldCheck className="h-4 w-4 shrink-0" /> {reportCategory === "checkpoint_concern" ? "Checkpoint concerns stay restricted until verified by the safety review team." : "Reports are reviewed before sensitive details can be shared publicly."}</div><Button disabled={!reportText.trim() || !locationConsent} className="mt-5 w-full rounded-full bg-[#e06b3c] text-white hover:bg-[#c9572d] disabled:cursor-not-allowed disabled:opacity-50" onClick={() => setReportSubmitted(true)}>Submit securely <ChevronRight className="ml-2 h-4 w-4" /></Button></>}</div></div>}
     </div>
   );
 }
