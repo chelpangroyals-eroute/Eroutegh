@@ -78,3 +78,13 @@
 - [ ] Add the missing accept action and wire full lifecycle status updates/refetches.
 - [ ] Add Vitest coverage for ride ownership, lifecycle mutations, duplicate actions, and completed-ride ledger rewards.
 - [ ] Open and verify the ride modal itself on desktop and mobile.
+
+- [x] Add authenticated in-app notification records for ride acceptance and report verification events.
+- [x] Trigger a privacy-safe notification when a ride request becomes matched or accepted.
+- [x] Trigger a privacy-safe notification when a traffic or route report is approved/verified.
+- [x] Add unread count, notification list, and mark-read interaction to the header.
+- [x] Add tests for notification ownership, event creation, unread state, and privacy-safe message content.
+- [x] Verify notification refresh behavior, typecheck, tests, build, and responsive UI, then checkpoint the update.
+- [ ] Trigger a privacy-safe notification when the passenger’s ride request transitions to matched.
+- [ ] Add Vitest coverage for notification creation, ownership, unread/read transitions, and privacy-safe message content.
+- [ ] Verify notification refresh and mark-read behavior at desktop and mobile breakpoints, then checkpoint the update.

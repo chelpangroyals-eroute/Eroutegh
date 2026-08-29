@@ -70,6 +70,17 @@ export const rideRequests = mysqlTable("rideRequests", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
+export const notifications = mysqlTable("notifications", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  type: mysqlEnum("type", ["ride_accepted", "report_verified"]).notNull(),
+  title: varchar("title", { length: 180 }).notNull(),
+  body: text("body").notNull(),
+  referenceId: int("referenceId"),
+  readAt: timestamp("readAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
 export const rideOffers = mysqlTable("rideOffers", {
   id: int("id").autoincrement().primaryKey(),
   driverId: int("driverId").notNull(),

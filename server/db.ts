@@ -1,6 +1,6 @@
 import { and, count, desc, eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { cedicoinLedger, evidence, InsertUser, rideOffers, rideRequests, routeSignals, signalCorroborations, users } from "../drizzle/schema";
+import { cedicoinLedger, evidence, InsertUser, notifications, rideOffers, rideRequests, routeSignals, signalCorroborations, users } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 import { storagePut } from "./storage";
 import { canCorroborateSignal, isSupportedEvidenceMime } from "../shared/safety";
@@ -136,14 +136,24 @@ export async function listOpenRideRequests(limit = 25) {
 export async function updateRideRequestStatus(requestId: number, passengerId: number, status: "matched" | "cancelled" | "completed") {
   const db = await getDb();
   if (!db) throw new Error("Database unavailable");
+  const request = (await db.select({ id: rideRequests.id }).from(rideRequests).where(and(eq(rideRequests.id, requestId), eq(rideRequests.passengerId, passengerId))).limit(1))[0];
+  if (!request) throw new Error("Ride request not found");
   await db.update(rideRequests).set({ status }).where(and(eq(rideRequests.id, requestId), eq(rideRequests.passengerId, passengerId)));
+  if (status === "matched") await createNotification({ userId: passengerId, type: "ride_accepted", title: "Your ride request was matched", body: "A compatible verified ride has been matched to your recurring route. Open Ride together to review the next step.", referenceId: requestId });
   return { requestId, status };
 }
 
 export async function updateRideOfferStatus(offerId: number, driverId: number, status: "accepted" | "declined" | "completed") {
   const db = await getDb();
   if (!db) throw new Error("Database unavailable");
+  const rows = await db.select({ requestId: rideOffers.requestId }).from(rideOffers).where(and(eq(rideOffers.id, offerId), eq(rideOffers.driverId, driverId))).limit(1);
+  const offer = rows[0];
+  if (!offer) throw new Error("Ride offer not found");
   await db.update(rideOffers).set({ status }).where(and(eq(rideOffers.id, offerId), eq(rideOffers.driverId, driverId)));
+  if (status === "accepted") {
+    const request = (await db.select({ passengerId: rideRequests.passengerId }).from(rideRequests).where(eq(rideRequests.id, offer.requestId)).limit(1))[0];
+    if (request) await createNotification({ userId: request.passengerId, type: "ride_accepted", title: "Your ride request was accepted", body: "A verified motorist accepted your recurring route request. Open Ride together to review the next step.", referenceId: offerId });
+  }
   return { offerId, status };
 }
 
@@ -154,6 +164,26 @@ export async function createRideOffer(input: typeof rideOffers.$inferInsert) {
   return { id: result[0].insertId };
 }
 
+export async function createNotification(input: typeof notifications.$inferInsert) {
+  const db = await getDb();
+  if (!db) throw new Error("Database unavailable");
+  const result = await db.insert(notifications).values(input);
+  return { id: result[0].insertId };
+}
+
+export async function listNotifications(userId: number, limit = 30) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(notifications).where(eq(notifications.userId, userId)).orderBy(desc(notifications.createdAt)).limit(limit);
+}
+
+export async function markNotificationRead(notificationId: number, userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database unavailable");
+  await db.update(notifications).set({ readAt: new Date() }).where(and(eq(notifications.id, notificationId), eq(notifications.userId, userId)));
+  return { notificationId, read: true };
+}
+
 export async function approveSignal(signalId: number) {
   const db = await getDb();
   if (!db) throw new Error("Database unavailable");
@@ -162,6 +192,7 @@ export async function approveSignal(signalId: number) {
   if (!signal) throw new Error("Signal not found");
   await db.update(routeSignals).set({ reviewStatus: "verified", visibility: "community_after_review" }).where(eq(routeSignals.id, signalId));
   await db.insert(cedicoinLedger).values({ userId: signal.reporterId, amount: 120, reason: "approved_mapping", referenceId: signalId, note: "Approved route mapping contribution" });
+  await createNotification({ userId: signal.reporterId, type: "report_verified", title: "Your route report was verified", body: "Your community road report passed review and is now helping other travellers. Your Cedicoin reward has been recorded.", referenceId: signalId });
   return { signalId, reviewStatus: "verified" as const, reward: 120 };
 }
 

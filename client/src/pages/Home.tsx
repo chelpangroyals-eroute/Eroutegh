@@ -117,12 +117,15 @@ export default function Home() {
   const [evidenceData, setEvidenceData] = useState<{ name: string; mimeType: string; base64: string } | null>(null);
   const [evidenceVisibility, setEvidenceVisibility] = useState("review_only");
   const [operatorOpen, setOperatorOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
   const { isAuthenticated, user } = useAuth();
   const signalQuery = trpc.safety.visibleSignals.useQuery();
   const corroborateSignal = trpc.safety.corroborate.useMutation({ onSuccess: (result) => { void signalQuery.refetch(); setCorroborationFeedback(result.added ? "Verified. The original reporter earned +80 CED." : "You already verified this report."); }, onError: (error) => setCorroborationFeedback(error.message) });
   const profileQuery = trpc.members.me.useQuery(undefined, { enabled: isAuthenticated });
   const openRequestsQuery = trpc.rides.openRequests.useQuery(undefined, { enabled: operatorOpen });
   const rideActivityQuery = trpc.rides.myActivity.useQuery(undefined, { enabled: isAuthenticated && rideOpen });
+  const notificationsQuery = trpc.notifications.list.useQuery(undefined, { enabled: isAuthenticated });
+  const markNotificationRead = trpc.notifications.markRead.useMutation({ onSuccess: () => void notificationsQuery.refetch() });
   const rewardsQuery = trpc.rewards.history.useQuery(undefined, { enabled: isAuthenticated });
   const createRideRequestMutation = trpc.rides.request.useMutation({ onSuccess: () => void rideActivityQuery.refetch() });
   const createRideOfferMutation = trpc.rides.offer.useMutation({ onSuccess: () => void rideActivityQuery.refetch() });
@@ -168,11 +171,12 @@ export default function Home() {
             ))}
           </nav>
           <div className="hidden items-center gap-3 md:flex">
-            <button className="relative rounded-full p-2.5 text-slate-500 transition hover:bg-white hover:text-slate-900"><Bell className="h-[18px] w-[18px]" /><span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-[#e06b3c]" /></button>
+            <button onClick={() => { if (!isAuthenticated) startLogin(); else setNotificationsOpen(!notificationsOpen); }} className="relative rounded-full p-2.5 text-slate-500 transition hover:bg-white hover:text-slate-900"><Bell className="h-[18px] w-[18px]" />{(notificationsQuery.data?.filter((item) => !item.readAt).length ?? 0) > 0 && <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-[#e06b3c]" />}</button>
             <div className="flex items-center gap-2.5 rounded-full border border-slate-200 bg-white px-2 py-1.5 shadow-sm"><div className="avatar">SM</div><span className="pr-2 text-sm font-semibold">{user?.name?.split(" ")[0] || "Member"}</span></div>
           </div>
           <button className="rounded-full border border-slate-200 bg-white p-2.5 md:hidden" onClick={() => setMobileNav(!mobileNav)}>{mobileNav ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
-        </div>
+          </div>
+          {notificationsOpen && <div className="absolute right-5 top-[68px] z-40 w-[min(360px,calc(100vw-2rem))] rounded-2xl border border-slate-200 bg-white p-3 shadow-2xl"><div className="flex items-center justify-between px-2 py-1"><div className="text-sm font-bold text-slate-800">Notifications</div><span className="text-[10px] font-semibold uppercase tracking-[.12em] text-slate-400">{notificationsQuery.data?.filter((item) => !item.readAt).length ?? 0} unread</span></div>{notificationsQuery.isLoading ? <div className="p-3 text-xs text-slate-500">Loading notifications…</div> : notificationsQuery.isError ? <div className="p-3 text-xs text-[#9b4c46]">Notifications are temporarily unavailable.</div> : notificationsQuery.data?.length ? notificationsQuery.data.slice(0, 6).map((item) => <button key={item.id} onClick={() => { if (!item.readAt) markNotificationRead.mutate({ notificationId: item.id }); }} className={cn("mt-2 w-full rounded-xl p-3 text-left transition", item.readAt ? "bg-slate-50" : "bg-[#f0faf4]")}><div className="text-xs font-bold text-slate-800">{item.title}</div><div className="mt-1 text-xs leading-5 text-slate-500">{item.body}</div>{!item.readAt && <div className="mt-2 text-[10px] font-bold uppercase tracking-[.12em] text-[#287e63]">Tap to mark read</div>}</button>) : <div className="p-3 text-xs text-slate-500">You’re all caught up.</div>}</div>}
         {mobileNav && <div className="border-t border-slate-200 bg-white px-5 py-4 md:hidden"><div className="grid gap-2">{["Explore", "Report an incident", "Ride together", "Rewards wallet"].map((item) => <button key={item} onClick={() => { if (item === "Report an incident") openReport(); if (item === "Ride together") openRide(); setMobileNav(false); }} className="rounded-xl px-4 py-3 text-left text-sm font-semibold text-slate-700 hover:bg-slate-50">{item}</button>)}</div></div>}
       </header>
 
