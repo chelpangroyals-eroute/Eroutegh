@@ -6,7 +6,7 @@ vi.mock("./db", async () => {
 });
 import { appRouter } from "./routers";
 import type { TrpcContext } from "./_core/context";
-import { canPublishSignal, isSupportedEvidenceMime, normalizeSignalReviewStatus, normalizeSignalVisibility, rewardForApprovedContribution } from "../shared/safety";
+import { canCorroborateSignal, canPublishSignal, isSupportedEvidenceMime, normalizeSignalReviewStatus, normalizeSignalVisibility, rewardForApprovedContribution } from "../shared/safety";
 import { uploadEvidence } from "./db";
 
 function context(role: "user" | "admin" = "user", user: TrpcContext["user"] = undefined): TrpcContext {
@@ -27,6 +27,12 @@ describe("safety rules", () => {
     expect(canPublishSignal("traffic", "verified", "community_after_review")).toBe(true);
     expect(canPublishSignal("checkpoint_concern", "verified", "community_after_review")).toBe(false);
     expect(canPublishSignal("traffic", "pending", "community_after_review")).toBe(false);
+  });
+
+  it("blocks self-verification and restricted reports while allowing eligible verification", () => {
+    expect(canCorroborateSignal(7, 7, "verified")).toBe(false);
+    expect(canCorroborateSignal(7, 8, "restricted")).toBe(false);
+    expect(canCorroborateSignal(7, 8, "verified")).toBe(true);
   });
 
   it("uses explicit contribution rewards", () => {

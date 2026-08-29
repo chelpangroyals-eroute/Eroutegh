@@ -15,6 +15,10 @@ export function canPublishSignal(category: SignalCategory, status: ReviewStatus,
   return category !== "checkpoint_concern" && status === "verified" && visibility === "community_after_review";
 }
 
+export function canCorroborateSignal(reporterId: number, viewerId: number, reviewStatus: ReviewStatus) {
+  return reporterId !== viewerId && reviewStatus !== "rejected" && reviewStatus !== "restricted";
+}
+
 export const supportedEvidenceMimes = ["video/mp4", "video/webm", "video/quicktime", "image/jpeg", "image/png", "image/webp"] as const;
 
 export function isSupportedEvidenceMime(mimeType: string) {

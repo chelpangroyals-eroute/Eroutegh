@@ -110,6 +110,7 @@ export default function Home() {
   const [locationError, setLocationError] = useState("");
   const [reportSubmitted, setReportSubmitted] = useState(false);
   const [submissionError, setSubmissionError] = useState("");
+  const [corroborationFeedback, setCorroborationFeedback] = useState("");
   const [rideOpen, setRideOpen] = useState(false);
   const [evidenceName, setEvidenceName] = useState("");
   const [evidenceData, setEvidenceData] = useState<{ name: string; mimeType: string; base64: string } | null>(null);
@@ -117,7 +118,7 @@ export default function Home() {
   const [operatorOpen, setOperatorOpen] = useState(false);
   const { isAuthenticated, user } = useAuth();
   const signalQuery = trpc.safety.visibleSignals.useQuery();
-  const corroborateSignal = trpc.safety.corroborate.useMutation({ onSuccess: () => signalQuery.refetch() });
+  const corroborateSignal = trpc.safety.corroborate.useMutation({ onSuccess: (result) => { void signalQuery.refetch(); setCorroborationFeedback(result.added ? "Verified. The original reporter earned +80 CED." : "You already verified this report."); }, onError: (error) => setCorroborationFeedback(error.message) });
   const profileQuery = trpc.members.me.useQuery(undefined, { enabled: isAuthenticated });
   const openRequestsQuery = trpc.rides.openRequests.useQuery(undefined, { enabled: operatorOpen });
   const rewardsQuery = trpc.rewards.history.useQuery(undefined, { enabled: isAuthenticated });
@@ -178,7 +179,7 @@ export default function Home() {
 
         <section className="grid gap-5 xl:grid-cols-[1fr_355px]">
           <div className="space-y-5">
-            <Card className="overflow-hidden rounded-[1.65rem] border-0 bg-white shadow-[0_14px_45px_rgba(31,54,45,.07)]"><CardContent className="p-3 sm:p-4"><div className="mb-3 flex flex-wrap items-center justify-between gap-3 px-2"><div><div className="flex items-center gap-2"><h2 className="font-display text-xl font-semibold tracking-tight">Route intelligence</h2><Badge className="border-0 bg-[#e9f5ef] text-[#287e63] hover:bg-[#e9f5ef]"><span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-[#2d9171]" /> Updating</Badge></div><p className="mt-1 text-sm text-slate-500">Greater Accra · Signals from the last 90 minutes</p></div><button className="flex items-center gap-1 text-sm font-semibold text-[#287e63] hover:text-[#1d5f4b]">Full map <ArrowUpRight className="h-4 w-4" /></button></div><RouteMap liveSignals={liveSignals} loading={signalQuery.isLoading} hasError={signalQuery.isError} onCorroborate={(signalId) => { if (!isAuthenticated) startLogin(); else corroborateSignal.mutate({ signalId }); }} /></CardContent></Card>
+            <Card className="overflow-hidden rounded-[1.65rem] border-0 bg-white shadow-[0_14px_45px_rgba(31,54,45,.07)]"><CardContent className="p-3 sm:p-4"><div className="mb-3 flex flex-wrap items-center justify-between gap-3 px-2"><div><div className="flex items-center gap-2"><h2 className="font-display text-xl font-semibold tracking-tight">Route intelligence</h2><Badge className="border-0 bg-[#e9f5ef] text-[#287e63] hover:bg-[#e9f5ef]"><span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-[#2d9171]" /> Updating</Badge></div><p className="mt-1 text-sm text-slate-500">Greater Accra · Signals from the last 90 minutes</p></div><button className="flex items-center gap-1 text-sm font-semibold text-[#287e63] hover:text-[#1d5f4b]">Full map <ArrowUpRight className="h-4 w-4" /></button></div><RouteMap liveSignals={liveSignals} loading={signalQuery.isLoading} hasError={signalQuery.isError} onCorroborate={(signalId) => { setCorroborationFeedback(""); if (!isAuthenticated) startLogin(); else corroborateSignal.mutate({ signalId }); }} />{corroborationFeedback && <div className="mt-3 rounded-xl bg-[#f0faf4] px-3 py-2 text-xs font-semibold text-[#287e63]">{corroborationFeedback}</div>}</CardContent></Card>
             <div className="grid gap-5 md:grid-cols-3">{routes.map((item) => <button key={item.id} onClick={() => setActiveRoute(item.id)} className={cn("route-card text-left", activeRoute === item.id && "route-card-active")}><div className="mb-4 flex items-start justify-between"><div className={cn("route-icon", `route-${item.color}`)}><Navigation className="h-4 w-4" /></div><span className={cn("status-pill", item.status === "slow" ? "status-slow" : "status-clear")}>{item.status}</span></div><div className="font-display text-[17px] font-semibold tracking-tight">{item.name}</div><div className="mt-1 text-sm text-slate-500">{item.meta}</div><div className="mt-4 flex items-center justify-between text-[11px] font-semibold uppercase tracking-[.12em] text-slate-400"><span>Confidence</span><span className="text-slate-700">{item.confidence}%</span></div><Progress value={item.confidence} className="mt-2 h-1.5 bg-slate-100 [&>div]:bg-[#2d9171]" /></button>)}</div>
           </div>
 

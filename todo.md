@@ -50,3 +50,12 @@
 - [x] Run desktop-width browser verification of the updated reporting form in addition to the mobile check.
 - [x] Add a real router-boundary test that accepts valid traffic/checkpoint categories and rejects an invalid category.
 - [x] Exercise valid traffic and checkpoint submissions through the tRPC router with stubbed persistence, alongside invalid-category rejection.
+
+- [x] Add authenticated upvote/verification action for eligible community reports.
+- [x] Enforce one verification per member and prevent self-verification.
+- [x] Credit the original reporter with an auditable Cedicoin entry after a valid corroboration.
+- [x] Add visible corroboration counts, verified feedback, and duplicate/self-action errors in the report UI.
+- [x] Add tests for corroboration deduplication, self-verification rejection, and reporter reward issuance.
+- [x] Verify typecheck, tests, build, and responsive report interactions.
+- [ ] Add Vitest coverage for duplicate corroboration behavior, actual self-verification rejection, and reporter Cedicoin ledger issuance after valid corroboration.
+- [ ] Run desktop and mobile browser verification of the corroboration/report feedback interaction.

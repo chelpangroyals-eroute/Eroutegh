@@ -3,7 +3,7 @@ import { drizzle } from "drizzle-orm/mysql2";
 import { cedicoinLedger, evidence, InsertUser, rideOffers, rideRequests, routeSignals, signalCorroborations, users } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 import { storagePut } from "./storage";
-import { isSupportedEvidenceMime } from "../shared/safety";
+import { canCorroborateSignal, isSupportedEvidenceMime } from "../shared/safety";
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
@@ -92,12 +92,16 @@ export async function corroborateSignal(signalId: number, userId: number) {
   const db = await getDb();
   if (!db) throw new Error("Database unavailable");
   return db.transaction(async (tx) => {
+    const signalRows = await tx.select({ reporterId: routeSignals.reporterId, reviewStatus: routeSignals.reviewStatus }).from(routeSignals).where(eq(routeSignals.id, signalId)).limit(1);
+    const signal = signalRows[0];
+    if (!signal) throw new Error("Signal not found");
+    if (!canCorroborateSignal(signal.reporterId, userId, signal.reviewStatus)) throw new Error(signal.reporterId === userId ? "You cannot verify your own report" : "This report is not eligible for community verification");
     const existing = await tx.select({ id: signalCorroborations.id }).from(signalCorroborations).where(and(eq(signalCorroborations.signalId, signalId), eq(signalCorroborations.userId, userId))).limit(1);
     if (existing.length > 0) return { added: false };
     await tx.insert(signalCorroborations).values({ signalId, userId });
     await tx.update(routeSignals).set({ corroborationCount: sql`${routeSignals.corroborationCount} + 1`, reviewStatus: "corroborating" }).where(eq(routeSignals.id, signalId));
-    await tx.insert(cedicoinLedger).values({ userId, amount: 80, reason: "corroborated_report", referenceId: signalId, note: "Corroborated a community safety signal" });
-    return { added: true };
+    await tx.insert(cedicoinLedger).values({ userId: signal.reporterId, amount: 80, reason: "corroborated_report", referenceId: signalId, note: "Community verification reward for an approved report" });
+    return { added: true, rewardedUserId: signal.reporterId, reward: 80 };
   });
 }
 
