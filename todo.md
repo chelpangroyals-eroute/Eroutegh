@@ -110,3 +110,14 @@
 - [x] Add an in-app focused map view for the exact report coordinates.
 - [x] Add Vitest coverage for report-detail authorization, consent, visibility, and signed media access.
 - [x] Verify history-to-detail navigation at both desktop and mobile breakpoints and checkpoint the validated update.
+
+- [x] Add category filters for all reports, traffic hotspots, police checkpoint concerns, danger zones, road conditions, and route tips.
+- [x] Add sorting by newest, most corroborated, and highest trust/confidence.
+- [x] Add query-backed filtering/sorting with privacy-safe report fields and stable empty/loading/error states.
+- [x] Add filter and sort controls to the verified report history list with clear active-state feedback.
+- [x] Add tests for category filtering, sorting, and restricted-report exclusion.
+- [x] Verify the report list filter flow at desktop and mobile breakpoints, then checkpoint the update.
+- [ ] Add highest trust/confidence sorting end-to-end in the report query, tRPC contract, and UI.
+- [ ] Add category and sort controls directly to the verified report history list.
+- [ ] Add Vitest coverage for category filters, sort ordering, and restricted-report exclusion.
+- [ ] Verify the filter flow at desktop and mobile breakpoints and save a checkpoint after validation.

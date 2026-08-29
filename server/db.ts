@@ -60,10 +60,11 @@ export async function getUserByOpenId(openId: string) {
   return result[0];
 }
 
-export async function listVisibleSignals(limit = 20) {
+export async function listVisibleSignals(limit = 20, category?: "traffic" | "danger_area" | "road_condition" | "checkpoint_concern" | "route_tip", sort: "newest" | "corroborated" = "newest") {
   const db = await getDb();
   if (!db) return [];
-  return db.select().from(routeSignals).where(and(eq(routeSignals.visibility, "community_after_review"), eq(routeSignals.reviewStatus, "verified"))).orderBy(desc(routeSignals.createdAt)).limit(limit);
+  const filters = category ? and(eq(routeSignals.visibility, "community_after_review"), eq(routeSignals.reviewStatus, "verified"), eq(routeSignals.category, category)) : and(eq(routeSignals.visibility, "community_after_review"), eq(routeSignals.reviewStatus, "verified"));
+  return db.select().from(routeSignals).where(filters).orderBy(sort === "corroborated" ? desc(routeSignals.corroborationCount) : desc(routeSignals.createdAt)).limit(limit);
 }
 
 export async function createRouteSignal(input: typeof routeSignals.$inferInsert) {
