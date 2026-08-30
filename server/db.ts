@@ -60,14 +60,22 @@ export async function getUserByOpenId(openId: string) {
   return result[0];
 }
 
-export async function listVisibleSignals(limit = 20, category?: "traffic" | "danger_area" | "road_condition" | "checkpoint_concern" | "route_tip", sort: "newest" | "corroborated" = "newest", search?: string) {
+export async function listVisibleSignals(limit = 20, category?: "traffic" | "danger_area" | "road_condition" | "checkpoint_concern" | "route_tip", sort: "newest" | "corroborated" | "trusted" = "newest", search?: string) {
   const db = await getDb();
   if (!db) return [];
   const base = [eq(routeSignals.visibility, "community_after_review"), eq(routeSignals.reviewStatus, "verified")];
   if (category) base.push(eq(routeSignals.category, category));
   const term = search?.trim();
   if (term) base.push(or(like(routeSignals.title, `%${term}%`), like(routeSignals.routeName, `%${term}%`), like(routeSignals.description, `%${term}%`))!);
-  return db.select().from(routeSignals).where(and(...base)).orderBy(sort === "corroborated" ? desc(routeSignals.corroborationCount) : desc(routeSignals.createdAt)).limit(limit);
+  const ordering = sort === "trusted" ? [desc(routeSignals.corroborationCount), desc(routeSignals.createdAt)] : sort === "corroborated" ? [desc(routeSignals.corroborationCount)] : [desc(routeSignals.createdAt)];
+  return db.select().from(routeSignals).where(and(...base)).orderBy(...ordering).limit(limit);
+}
+
+export async function listSaferRoutes(limit = 6) {
+  const db = await getDb();
+  if (!db) return [];
+  const signals = await db.select({ id: routeSignals.id, title: routeSignals.title, routeName: routeSignals.routeName, description: routeSignals.description, corroborationCount: routeSignals.corroborationCount, createdAt: routeSignals.createdAt }).from(routeSignals).where(and(eq(routeSignals.category, "route_tip"), eq(routeSignals.visibility, "community_after_review"), eq(routeSignals.reviewStatus, "verified"))).orderBy(desc(routeSignals.corroborationCount), desc(routeSignals.createdAt)).limit(limit);
+  return signals.map((signal, index) => ({ id: signal.id, name: signal.routeName || signal.title, meta: signal.description || "Verified community corridor", status: "clear" as const, confidence: Math.min(99, 75 + signal.corroborationCount * 4), color: (["emerald", "sky", "amber"] as const)[index % 3] }));
 }
 
 export async function createRouteSignal(input: typeof routeSignals.$inferInsert) {
@@ -126,10 +134,11 @@ export async function createRideRequest(input: typeof rideRequests.$inferInsert)
 
 export async function listMyRideActivity(userId: number) {
   const db = await getDb();
-  if (!db) return { requests: [], offers: [] };
+  if (!db) return { requests: [], offers: [], incomingOffers: [] };
   const requests = await db.select({ id: rideRequests.id, origin: rideRequests.origin, destination: rideRequests.destination, departureWindow: rideRequests.departureWindow, etaMinutes: rideRequests.etaMinutes, status: rideRequests.status, createdAt: rideRequests.createdAt }).from(rideRequests).where(eq(rideRequests.passengerId, userId)).orderBy(desc(rideRequests.createdAt)).limit(20);
   const offers = await db.select({ id: rideOffers.id, requestId: rideOffers.requestId, seatsAvailable: rideOffers.seatsAvailable, status: rideOffers.status, createdAt: rideOffers.createdAt }).from(rideOffers).where(eq(rideOffers.driverId, userId)).orderBy(desc(rideOffers.createdAt)).limit(20);
-  return { requests, offers };
+  const incomingOffers = await db.select({ id: rideOffers.id, requestId: rideOffers.requestId, seatsAvailable: rideOffers.seatsAvailable, status: rideOffers.status, createdAt: rideOffers.createdAt }).from(rideOffers).innerJoin(rideRequests, eq(rideOffers.requestId, rideRequests.id)).where(eq(rideRequests.passengerId, userId)).orderBy(desc(rideOffers.createdAt)).limit(20);
+  return { requests, offers, incomingOffers };
 }
 
 export async function listOpenRideRequests(limit = 25) {
@@ -156,15 +165,34 @@ export async function updateRideOfferStatus(offerId: number, driverId: number, s
   if (!offer) throw new Error("Ride offer not found");
   await db.update(rideOffers).set({ status }).where(and(eq(rideOffers.id, offerId), eq(rideOffers.driverId, driverId)));
   if (status === "accepted") {
+    await db.update(rideRequests).set({ status: "matched" }).where(and(eq(rideRequests.id, offer.requestId), eq(rideRequests.status, "open")));
     const request = (await db.select({ passengerId: rideRequests.passengerId }).from(rideRequests).where(eq(rideRequests.id, offer.requestId)).limit(1))[0];
     if (request) await createNotification({ userId: request.passengerId, type: "ride_accepted", title: "Your ride request was accepted", body: "A verified motorist accepted your recurring route request. Open Ride together to review the next step.", referenceId: offerId });
   }
   return { offerId, status };
 }
 
+export async function acceptRideOffer(offerId: number, passengerId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database unavailable");
+  const offer = (await db.select({ id: rideOffers.id, requestId: rideOffers.requestId, status: rideOffers.status }).from(rideOffers).innerJoin(rideRequests, eq(rideOffers.requestId, rideRequests.id)).where(and(eq(rideOffers.id, offerId), eq(rideRequests.passengerId, passengerId))).limit(1))[0];
+  if (!offer) throw new Error("Ride offer not found");
+  if (offer.status !== "offered") throw new Error("This ride offer is no longer available");
+  await db.update(rideOffers).set({ status: "accepted" }).where(and(eq(rideOffers.id, offerId), eq(rideOffers.status, "offered")));
+  await db.update(rideRequests).set({ status: "matched" }).where(and(eq(rideRequests.id, offer.requestId), eq(rideRequests.passengerId, passengerId), eq(rideRequests.status, "open")));
+  return { offerId, status: "accepted" as const };
+}
+
 export async function createRideOffer(input: typeof rideOffers.$inferInsert) {
   const db = await getDb();
   if (!db) throw new Error("Database unavailable");
+  const request = (await db.select({ id: rideRequests.id, passengerId: rideRequests.passengerId, status: rideRequests.status }).from(rideRequests).where(eq(rideRequests.id, input.requestId)).limit(1))[0];
+  if (!request || request.status !== "open") throw new Error("This ride request is no longer open");
+  if (request.passengerId === input.driverId) throw new Error("You cannot offer a ride to your own request");
+  const driver = (await db.select({ verificationStatus: users.verificationStatus }).from(users).where(eq(users.id, input.driverId)).limit(1))[0];
+  if (driver?.verificationStatus !== "verified") throw new Error("Only verified members can offer rides");
+  const existing = await db.select({ id: rideOffers.id }).from(rideOffers).where(and(eq(rideOffers.requestId, input.requestId), eq(rideOffers.driverId, input.driverId))).limit(1);
+  if (existing.length) throw new Error("You already offered a seat for this request");
   const result = await db.insert(rideOffers).values(input);
   return { id: result[0].insertId };
 }

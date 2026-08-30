@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 
+const { addEvidence, corroborateSignal, createRouteSignal, issueReward } = vi.hoisted(() => ({ addEvidence: vi.fn(async () => ({ id: 4 })), corroborateSignal: vi.fn(async () => ({ added: true, reward: 80 })), createRouteSignal: vi.fn(async (input: unknown) => ({ id: 1, input })), issueReward: vi.fn(async (_userId: number, amount: number, reason: string) => ({ amount, reason })) }));
+
 vi.mock("./db", async () => {
   const actual = await vi.importActual<typeof import("./db")>("./db");
-  return { ...actual, createRouteSignal: vi.fn(async (input: unknown) => ({ id: 1, input })) };
+  return { ...actual, addEvidence, corroborateSignal, createRouteSignal, issueReward };
 });
 import { appRouter } from "./routers";
 import type { TrpcContext } from "./_core/context";
@@ -41,14 +43,20 @@ describe("safety rules", () => {
     expect(rewardForApprovedContribution("completed_ride")).toBe(60);
   });
 
-  it("does not allow a regular member to issue rewards", async () => {
+  it("binds corroboration to the authenticated member and keeps reward issuance admin-only", async () => {
     const caller = appRouter.createCaller(context("user"));
+    await expect(caller.safety.corroborate({ signalId: 9 })).resolves.toMatchObject({ added: true, reward: 80 });
+    expect(corroborateSignal).toHaveBeenCalledWith(9, 7);
     await expect(caller.rewards.issue({ userId: 8, amount: 120, reason: "approved_mapping" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(appRouter.createCaller(context("admin")).rewards.issue({ userId: 8, amount: 80, reason: "corroborated_report", referenceId: 9 })).resolves.toEqual({ amount: 80, reason: "corroborated_report" });
+    expect(issueReward).toHaveBeenCalledWith(8, 80, "corroborated_report", 9);
   });
 
   it("requires explicit evidence consent at the tRPC boundary", async () => {
     const caller = appRouter.createCaller(context("user"));
     await expect(caller.safety.addEvidence({ signalId: 3, fileKey: "proof.jpg", fileUrl: "https://example.com/proof.jpg", mimeType: "image/jpeg", consentConfirmed: false })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    await expect(caller.safety.addEvidence({ signalId: 3, fileKey: "proof.jpg", fileUrl: "https://example.com/proof.jpg", mimeType: "image/jpeg", consentConfirmed: true })).resolves.toEqual({ id: 4 });
+    expect(addEvidence).toHaveBeenCalledWith(expect.objectContaining({ signalId: 3, uploaderId: 7, consentConfirmed: true }));
   });
 
   it("validates evidence MIME types and the upload size limit before storage", async () => {

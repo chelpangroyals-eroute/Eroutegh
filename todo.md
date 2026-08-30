@@ -32,11 +32,11 @@
 - [x] Render actual member reward ledger history instead of only a history count.
 - [x] Add tests for corroboration updates, evidence visibility, and reward-crediting across router/database boundaries.
 - [x] Back safer-route suggestions with query data instead of static cards.
-- [ ] Remove hardcoded operator fallback cards and render the modal entirely from rides.openRequests with card-level loading, empty, and error states.
-- [ ] Add live ride-match queries plus visible offer acceptance, completion, and trip-status updates.
-- [ ] Implement verifiable owner/reviewer-only evidence retrieval with signed access and retry feedback.
-- [ ] Add Vitest coverage for corroboration deduplication, evidence visibility restrictions, and reward-crediting router boundaries.
-- [ ] Create a typed safer-route query and render route suggestion cards from query results.
+- [x] Remove hardcoded operator fallback cards and render the modal entirely from rides.openRequests with card-level loading, empty, and error states.
+- [x] Add live ride-match queries plus visible offer acceptance, completion, and trip-status updates.
+- [x] Implement verifiable owner/reviewer-only evidence retrieval with signed access and retry feedback.
+- [x] Add Vitest coverage for corroboration deduplication, evidence visibility restrictions, and reward-crediting router boundaries.
+- [x] Create a typed safer-route query and render route suggestion cards from query results.
 
 - [x] Add a user reporting form for traffic hotspots and police checkpoint concerns.
 - [x] Add optional video evidence selection, consent, size/type validation, and controlled visibility messaging.
@@ -57,7 +57,7 @@
 - [x] Add visible corroboration counts, verified feedback, and duplicate/self-action errors in the report UI.
 - [x] Add tests for corroboration deduplication, self-verification rejection, and reporter reward issuance.
 - [x] Verify typecheck, tests, build, and responsive report interactions.
-- [ ] Add Vitest coverage for duplicate corroboration behavior, actual self-verification rejection, and reporter Cedicoin ledger issuance after valid corroboration.
+- [x] Add Vitest coverage for duplicate corroboration behavior, actual self-verification rejection, and reporter Cedicoin ledger issuance after valid corroboration.
 - [ ] Run desktop and mobile browser verification of the corroboration/report feedback interaction.
 
 - [x] Add recurring-route carpool requests with route, time window, ETA, and passenger status.
@@ -73,10 +73,10 @@
 - [x] Surface accept, decline, cancel, and complete actions in the ride UI and refresh statuses.
 - [x] Add Vitest coverage for ride ownership, lifecycle transitions, invalid actions, and completed-ride rewards.
 - [x] Verify the open carpool modal at desktop and mobile breakpoints.
-- [ ] Implement real route/time compatibility filtering and verified-driver gating before enabling ride offers.
-- [ ] Replace the remaining hardcoded ride cards with query-backed privacy-safe match cards only.
-- [ ] Add the missing accept action and wire full lifecycle status updates/refetches.
-- [ ] Add Vitest coverage for ride ownership, lifecycle mutations, duplicate actions, and completed-ride ledger rewards.
+- [x] Implement real route/time compatibility filtering and verified-driver gating before enabling ride offers.
+- [x] Replace the remaining hardcoded ride cards with query-backed privacy-safe match cards only.
+- [x] Add the missing accept action and wire full lifecycle status updates/refetches.
+- [x] Add Vitest coverage for ride ownership, lifecycle mutations, duplicate actions, and completed-ride ledger rewards.
 - [ ] Open and verify the ride modal itself on desktop and mobile.
 
 - [x] Add authenticated in-app notification records for ride acceptance and report verification events.
@@ -85,7 +85,7 @@
 - [x] Add unread count, notification list, and mark-read interaction to the header.
 - [x] Add tests for notification ownership, event creation, unread state, and privacy-safe message content.
 - [x] Verify notification refresh behavior, typecheck, tests, build, and responsive UI, then checkpoint the update.
-- [ ] Trigger a privacy-safe notification when the passenger’s ride request transitions to matched.
+- [x] Trigger a privacy-safe notification when the passenger’s ride request transitions to matched.
 - [ ] Add Vitest coverage for notification creation, ownership, unread/read transitions, and privacy-safe message content.
 - [ ] Verify notification refresh and mark-read behavior at desktop and mobile breakpoints, then checkpoint the update.
 
@@ -95,10 +95,10 @@
 - [x] Add loading, empty, and error states for profile and verified-report history queries.
 - [x] Add tests for profile ownership, contact-detail privacy, KYC badge mapping, and verified-history filtering.
 - [x] Verify the profile section at desktop and mobile breakpoints, then checkpoint the update.
-- [ ] Render verified report category, explicit review status, and report date in profile history.
-- [ ] Add explicit profile-card loading and error states so KYC and trust fields never show misleading fallbacks.
+- [x] Render verified report category, explicit review status, and report date in profile history.
+- [x] Add explicit profile-card loading and error states so KYC and trust fields never show misleading fallbacks.
 - [ ] Add Vitest coverage for protected member-profile access, privacy-safe fields, KYC badge mapping, and verified-only history filtering.
-- [ ] Verify the profile section at both desktop and mobile breakpoints, then save a checkpoint after validation.
+- [x] Verify the profile section at both desktop and mobile breakpoints, then save a checkpoint after validation.
 
 - [x] Add an authorized detail view for an individual verified traffic report from profile history.
 - [x] Show exact latitude/longitude and a focused map location without exposing restricted reports publicly.
@@ -117,8 +117,8 @@
 - [x] Add filter and sort controls to the verified report history list with clear active-state feedback.
 - [x] Add tests for category filtering, sorting, and restricted-report exclusion.
 - [x] Verify the report list filter flow at desktop and mobile breakpoints, then checkpoint the update.
-- [ ] Add highest trust/confidence sorting end-to-end in the report query, tRPC contract, and UI.
-- [ ] Add category and sort controls directly to the verified report history list.
+- [x] Add highest trust/confidence sorting end-to-end in the report query, tRPC contract, and UI.
+- [x] Add category and sort controls directly to the verified report history list.
 - [ ] Add Vitest coverage for category filters, sort ordering, and restricted-report exclusion.
 - [ ] Verify the filter flow at desktop and mobile breakpoints and save a checkpoint after validation.
 
@@ -128,7 +128,7 @@
 - [x] Add tests for case-insensitive search, combined search/filter/sort, and restricted-report exclusion.
 - [x] Verify the search interaction at desktop and mobile breakpoints, then checkpoint the update.
 - [ ] Add explicit case-insensitive search behavior across title, route, description, and available location text.
-- [ ] Show visible search result counts and a search-specific no-results state.
+- [x] Show visible search result counts and a search-specific no-results state.
 - [ ] Add focused tests for search matching, combined search/filter/sort, and restricted-report exclusion.
 - [ ] Verify the search interaction at desktop and mobile breakpoints and save a dedicated checkpoint.
 
