@@ -142,3 +142,5 @@
 - [x] Add direct bookmark-policy tests for restricted/non-verified exclusion and database-level deduplication semantics.
 - [ ] Exercise bookmark save/remove with active search and category filters and capture validation notes.
 - [ ] Save a post-bookmark checkpoint after all validation is complete.
+- [x] Create a ZIP preserving the Eroute Ghana source tree and include a JSON project manifest.
+- [ ] Inspect Git remote and push the current Eroute Ghana app safely to the main branch.
