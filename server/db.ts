@@ -66,7 +66,7 @@ export async function listVisibleSignals(limit = 20, category?: "traffic" | "dan
   const base = [eq(routeSignals.visibility, "community_after_review"), eq(routeSignals.reviewStatus, "verified")];
   if (category) base.push(eq(routeSignals.category, category));
   const term = search?.trim();
-  if (term) base.push(or(like(routeSignals.title, `%${term}%`), like(routeSignals.routeName, `%${term}%`), like(routeSignals.description, `%${term}%`))!);
+  if (term) { const pattern = `%${term.toLowerCase()}%`; base.push(or(sql`lower(${routeSignals.title}) like ${pattern}`, sql`lower(${routeSignals.routeName}) like ${pattern}`, sql`lower(${routeSignals.description}) like ${pattern}`)!); }
   const ordering = sort === "trusted" ? [desc(routeSignals.corroborationCount), desc(routeSignals.createdAt)] : sort === "corroborated" ? [desc(routeSignals.corroborationCount)] : [desc(routeSignals.createdAt)];
   return db.select().from(routeSignals).where(and(...base)).orderBy(...ordering).limit(limit);
 }

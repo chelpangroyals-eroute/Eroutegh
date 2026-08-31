@@ -86,7 +86,7 @@
 - [x] Add tests for notification ownership, event creation, unread state, and privacy-safe message content.
 - [x] Verify notification refresh behavior, typecheck, tests, build, and responsive UI, then checkpoint the update.
 - [x] Trigger a privacy-safe notification when the passenger’s ride request transitions to matched.
-- [ ] Add Vitest coverage for notification creation, ownership, unread/read transitions, and privacy-safe message content.
+- [x] Add Vitest coverage for notification creation, ownership, unread/read transitions, and privacy-safe message content.
 - [ ] Verify notification refresh and mark-read behavior at desktop and mobile breakpoints, then checkpoint the update.
 
 - [x] Add an authenticated profile section with KYC verification status and safety-focused identity copy.
@@ -97,7 +97,7 @@
 - [x] Verify the profile section at desktop and mobile breakpoints, then checkpoint the update.
 - [x] Render verified report category, explicit review status, and report date in profile history.
 - [x] Add explicit profile-card loading and error states so KYC and trust fields never show misleading fallbacks.
-- [ ] Add Vitest coverage for protected member-profile access, privacy-safe fields, KYC badge mapping, and verified-only history filtering.
+- [x] Add Vitest coverage for protected member-profile access, privacy-safe fields, KYC badge mapping, and verified-only history filtering.
 - [x] Verify the profile section at both desktop and mobile breakpoints, then save a checkpoint after validation.
 
 - [x] Add an authorized detail view for an individual verified traffic report from profile history.
@@ -119,7 +119,7 @@
 - [x] Verify the report list filter flow at desktop and mobile breakpoints, then checkpoint the update.
 - [x] Add highest trust/confidence sorting end-to-end in the report query, tRPC contract, and UI.
 - [x] Add category and sort controls directly to the verified report history list.
-- [ ] Add Vitest coverage for category filters, sort ordering, and restricted-report exclusion.
+- [x] Add Vitest coverage for category filters, sort ordering, and restricted-report exclusion.
 - [ ] Verify the filter flow at desktop and mobile breakpoints and save a checkpoint after validation.
 
 - [x] Add a search bar for report title, street, neighborhood, route, and location text.
@@ -127,9 +127,9 @@
 - [x] Add debounced or stable query-backed search behavior with clear result counts and no-results feedback.
 - [x] Add tests for case-insensitive search, combined search/filter/sort, and restricted-report exclusion.
 - [x] Verify the search interaction at desktop and mobile breakpoints, then checkpoint the update.
-- [ ] Add explicit case-insensitive search behavior across title, route, description, and available location text.
+- [x] Add explicit case-insensitive search behavior across title, route, description, and available location text.
 - [x] Show visible search result counts and a search-specific no-results state.
-- [ ] Add focused tests for search matching, combined search/filter/sort, and restricted-report exclusion.
+- [x] Add focused tests for search matching, combined search/filter/sort, and restricted-report exclusion.
 - [ ] Verify the search interaction at desktop and mobile breakpoints and save a dedicated checkpoint.
 
 - [x] Add a private bookmarks table with one bookmark per user/report and safe ownership constraints.
